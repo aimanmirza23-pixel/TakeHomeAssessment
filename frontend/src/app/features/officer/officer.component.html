@@ -1,0 +1,253 @@
+<section class="feature-heading">
+  <div>
+    <p class="eyebrow">CLAIMS OFFICER</p>
+    <h2>Work your market queue</h2>
+    <p>Filter assigned work, inspect claim evidence, and progress the domain workflow.</p>
+  </div>
+</section>
+
+@if (errorMessage()) {
+  <p class="notice notice-error" role="alert">{{ errorMessage() }}</p>
+}
+@if (successMessage()) {
+  <p class="notice notice-success" role="status">{{ successMessage() }}</p>
+}
+
+<section class="officer-controls feature-card" aria-label="Worklist filters">
+  <label class="field" for="officer-market">
+    <span>Market</span>
+    <select id="officer-market" [value]="selectedMarket()" (change)="setMarket($event)">
+      @for (market of markets; track market) {
+        <option [value]="market">{{ market }}</option>
+      }
+    </select>
+  </label>
+  <label class="field" for="officer-status">
+    <span>Status</span>
+    <select id="officer-status" [value]="statusFilter()" (change)="setStatusFilter($event)">
+      <option value="">All statuses</option>
+      @for (status of statuses; track status) {
+        <option [value]="status">{{ status }}</option>
+      }
+    </select>
+  </label>
+  <label class="field" for="assigned-officer">
+    <span>Assigned officer ID</span>
+    <input
+      id="assigned-officer"
+      type="text"
+      [value]="assignedOfficerFilter()"
+      (input)="setAssignedOfficerFilter($event)"
+      placeholder="Any officer"
+    />
+  </label>
+  <button class="button button-primary" type="button" (click)="applyFilters()">Apply filters</button>
+</section>
+
+<section class="summary-strip" aria-label="Workload summary">
+  @for (status of statuses; track status) {
+    <article class="summary-card">
+      <span>{{ status }}</span>
+      <strong>{{ isLoadingSummary() ? '—' : summaryCount(status) }}</strong>
+    </article>
+  }
+</section>
+
+<section class="officer-layout">
+  <article class="feature-card worklist-card">
+    <div class="card-title">
+      <div>
+        <p class="eyebrow">WORKLIST</p>
+        <h3>{{ worklist()?.totalCount ?? 0 }} matching claims</h3>
+      </div>
+      <span class="market-pill">{{ selectedMarket() }} · page {{ pageNumber() }}</span>
+    </div>
+
+    @if (isLoading()) {
+      <p class="empty-state">Loading the worklist…</p>
+    } @else if (worklist()?.items?.length === 0) {
+      <p class="empty-state">No claims match these filters.</p>
+    } @else {
+      <div class="worklist">
+        @for (claim of worklist()?.items ?? []; track claim.claimId) {
+          <button
+            class="worklist-row"
+            [class.worklist-row-active]="selectedClaim()?.claimId === claim.claimId"
+            type="button"
+            (click)="selectClaim(claim.claimId)"
+          >
+            <span class="worklist-primary">
+              <strong>{{ claim.referenceNumber }}</strong>
+              <small>{{ claim.type }} · {{ claim.incidentDate | date: 'mediumDate' }}</small>
+            </span>
+            <span class="worklist-secondary">
+              <span class="status-pill" [attr.data-status]="claim.status">{{ claim.status }}</span>
+              <small>{{ claim.assignedOfficerId || 'Unassigned' }}</small>
+            </span>
+          </button>
+        }
+      </div>
+    }
+
+    <div class="pagination">
+      <button
+        class="button button-secondary"
+        type="button"
+        [disabled]="pageNumber() <= 1 || isLoading()"
+        (click)="goToPage(pageNumber() - 1)"
+      >
+        Previous
+      </button>
+      <span>
+        Page {{ pageNumber() }} of
+        {{ totalPages() }}
+      </span>
+      <button
+        class="button button-secondary"
+        type="button"
+        [disabled]="pageNumber() >= totalPages() || isLoading()"
+        (click)="goToPage(pageNumber() + 1)"
+      >
+        Next
+      </button>
+    </div>
+  </article>
+
+  <aside class="feature-card detail-card">
+    @if (selectedClaim(); as claim) {
+      <p class="eyebrow">CLAIM ACTIONS</p>
+      <div class="card-title">
+        <h3>{{ claim.referenceNumber }}</h3>
+        <span class="status-pill" [attr.data-status]="claim.status">{{ claim.status }}</span>
+      </div>
+      <p class="claim-description">{{ claim.description }}</p>
+      <dl class="detail-list">
+        <div><dt>Claimant</dt><dd>{{ claim.claimantId }}</dd></div>
+        <div><dt>Estimated</dt><dd>{{ claim.estimatedLiability | number: '1.2-2' }}</dd></div>
+        <div><dt>Reserve</dt><dd>{{ claim.reserveAmount | number: '1.2-2' }}</dd></div>
+        <div><dt>Assigned to</dt><dd>{{ claim.assignedOfficerId || 'Unassigned' }}</dd></div>
+      </dl>
+
+      @if (claim.status === 'Submitted' || claim.status === 'UnderReview') {
+        <button
+          class="button button-primary action-button"
+          type="button"
+          [disabled]="isSaving() || claim.assignedOfficerId === officerId"
+          (click)="assignClaim()"
+        >
+          {{ claim.assignedOfficerId === officerId ? 'Assigned to me' : 'Assign to me' }}
+        </button>
+      }
+
+      @if (canActOnClaim(claim) && (claim.status === 'UnderReview' || claim.status === 'InformationRequested')) {
+        <div class="action-section">
+          <h4>Request information</h4>
+          <label class="field" for="information-question">
+            <span>Question for claimant</span>
+            <textarea
+              id="information-question"
+              rows="3"
+              maxlength="2000"
+              [value]="requestQuestion()"
+              (input)="setRequestQuestion($event)"
+            ></textarea>
+          </label>
+          <button
+            class="button button-secondary action-button"
+            type="button"
+            [disabled]="isSaving() || !requestQuestion().trim()"
+            (click)="requestInformation()"
+          >
+            Send information request
+          </button>
+        </div>
+      }
+
+      @if (
+        canActOnClaim(claim) &&
+        claim.status === 'UnderReview' &&
+        !hasOutstandingInformation(claim)
+      ) {
+        <div class="action-section">
+          <h4>Assess claim</h4>
+          <label class="field" for="assessment-notes">
+            <span>Assessment notes</span>
+            <textarea
+              id="assessment-notes"
+              rows="3"
+              maxlength="4000"
+              [value]="assessmentNotes()"
+              (input)="setAssessmentNotes($event)"
+            ></textarea>
+          </label>
+          <label class="field" for="recommended-amount">
+            <span>Recommended amount</span>
+            <input
+              id="recommended-amount"
+              type="number"
+              min="0"
+              step="0.01"
+              [value]="recommendedAmount()"
+              (input)="setRecommendedAmount($event)"
+            />
+          </label>
+          <button
+            class="button button-primary action-button"
+            type="button"
+            [disabled]="isSaving() || !assessmentNotes().trim()"
+            (click)="assessClaim()"
+          >
+            Record assessment
+          </button>
+        </div>
+      }
+
+      @if (canActOnClaim(claim) && claim.status === 'Assessed') {
+        <div class="action-section">
+          <h4>Record decision</h4>
+          <label class="field" for="decision-outcome">
+            <span>Outcome</span>
+            <select id="decision-outcome" [value]="decisionOutcome()" (change)="setDecisionOutcome($event)">
+              <option value="Settled">Settle</option>
+              <option value="Rejected">Reject</option>
+            </select>
+          </label>
+          <label class="field" for="decision-amount">
+            <span>Decision amount</span>
+            <input
+              id="decision-amount"
+              type="number"
+              min="0"
+              step="0.01"
+              [value]="decisionAmount()"
+              [disabled]="decisionOutcome() === 'Rejected'"
+              (input)="setDecisionAmount($event)"
+            />
+          </label>
+          <label class="field" for="decision-reason">
+            <span>Reason</span>
+            <textarea
+              id="decision-reason"
+              rows="3"
+              maxlength="2000"
+              [value]="decisionReason()"
+              (input)="setDecisionReason($event)"
+            ></textarea>
+          </label>
+          <button
+            class="button button-primary action-button"
+            type="button"
+            [disabled]="isSaving() || !decisionReason().trim()"
+            (click)="decideClaim()"
+          >
+            Save decision
+          </button>
+        </div>
+      }
+    } @else {
+      <p class="eyebrow">CLAIM DETAIL</p>
+      <h3>Select a claim</h3>
+      <p class="empty-state">Choose a worklist row to inspect the claim and available actions.</p>
+    }
+  </aside>
+</section>

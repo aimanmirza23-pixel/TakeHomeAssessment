@@ -21,8 +21,18 @@ select {
   font: inherit;
 }
 
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
 .topbar {
   gap: 20px;
+}
+
+.topbar {
+  flex-wrap: wrap;
+  justify-content: space-between;
 }
 
 .workspace-nav {

@@ -72,3 +72,39 @@ export interface SubmitClaimRequest {
   description: string;
   estimatedLiability: number;
 }
+
+export interface WorkloadSummaryDto {
+  marketCode: string;
+  status: ClaimStatus;
+  claimCount: number;
+}
+
+export interface LiabilityExposureDto {
+  marketCode: string;
+  currency: string;
+  outstandingReserve: number;
+  openClaimCount: number;
+}
+
+export interface OfficerWorkloadQuery {
+  marketCode: string;
+  page: number;
+  pageSize: number;
+  status?: ClaimStatus;
+  assignedOfficerId?: string;
+}
+
+export interface RequestInformationRequest {
+  question: string;
+}
+
+export interface AssessClaimRequest {
+  notes: string;
+  recommendedAmount: number;
+}
+
+export interface DecideClaimRequest {
+  outcome: DecisionOutcome;
+  amount: number;
+  reason: string;
+}

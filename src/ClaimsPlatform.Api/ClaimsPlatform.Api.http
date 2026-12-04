@@ -103,6 +103,13 @@ X-User-Role: ClaimsOfficer
 X-User-Id: {{officerId}}
 X-Market-Codes: {{marketCode}}
 
+### Officer: workload summary for an authorized market
+GET {{baseUrl}}/api/workload/summary?marketCodes={{marketCode}}
+Accept: application/json
+X-User-Role: ClaimsOfficer
+X-User-Id: {{officerId}}
+X-Market-Codes: {{marketCode}}
+
 ### Assess a claim
 POST {{baseUrl}}/api/claims/{{claimId}}/assess?marketCode={{marketCode}}
 Content-Type: application/json

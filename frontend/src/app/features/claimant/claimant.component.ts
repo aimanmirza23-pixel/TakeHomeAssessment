@@ -1,7 +1,7 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule, NgForm } from '@angular/forms';
+import { getApiErrorMessage } from '../../api/api-error';
 import { ClaimsApiService } from '../../api/claims-api.service';
 import {
   ClaimDetailsDto,
@@ -228,30 +228,6 @@ export class ClaimantComponent implements OnInit {
   }
 
   private showError(error: unknown): void {
-    if (error instanceof HttpErrorResponse) {
-      const problem = error.error;
-      if (typeof problem === 'object' && problem !== null) {
-        const detail = 'detail' in problem ? problem.detail : undefined;
-        const title = 'title' in problem ? problem.title : undefined;
-        if (typeof detail === 'string' && detail.trim()) {
-          this.errorMessage.set(detail);
-          return;
-        }
-        if (typeof title === 'string' && title.trim()) {
-          this.errorMessage.set(title);
-          return;
-        }
-      }
-
-      this.errorMessage.set(error.message);
-      return;
-    }
-
-    if (error instanceof Error) {
-      this.errorMessage.set(error.message);
-      return;
-    }
-
-    this.errorMessage.set('The request could not be completed. Check the local API and try again.');
+    this.errorMessage.set(getApiErrorMessage(error));
   }
 }

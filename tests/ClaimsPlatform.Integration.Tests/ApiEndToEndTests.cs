@@ -266,6 +266,28 @@ public sealed class ApiEndToEndTests(LocalInfrastructureFixture fixture)
             null);
         Assert.Equal(HttpStatusCode.OK, workloadResponse.StatusCode);
 
+        using var officerSummaryResponse = await SendAsync(
+            client,
+            HttpMethod.Get,
+            "/api/workload/summary?marketCodes=TH",
+            null,
+            "ClaimsOfficer",
+            officerId,
+            "TH",
+            null);
+        Assert.Equal(HttpStatusCode.OK, officerSummaryResponse.StatusCode);
+
+        using var crossMarketOfficerSummaryResponse = await SendAsync(
+            client,
+            HttpMethod.Get,
+            "/api/workload/summary?marketCodes=TH,SG",
+            null,
+            "ClaimsOfficer",
+            officerId,
+            "TH",
+            null);
+        Assert.Equal(HttpStatusCode.Forbidden, crossMarketOfficerSummaryResponse.StatusCode);
+
         using var exposureResponse = await SendAsync(
             client,
             HttpMethod.Get,

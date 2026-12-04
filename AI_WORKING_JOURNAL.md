@@ -357,3 +357,22 @@ Owner review of solution layout + docker-compose.yml before we proceed to Domain
 **Validation:** API build succeeded with 0 warnings and 0 errors; 6 application tests and the targeted Testcontainers API end-to-end test passed. Angular claimant tests passed (7 tests total) and the production build succeeded without stylesheet-budget warnings.
 
 **Status:** Step 9 implementation and validation completed at 17:32 +08. Steps 10 and 11 remain to be implemented.
+
+## Entry 016 – 2026-12-04 17:44 +08 | Phase 2 Step 10 – Claims Officer Workbench
+
+**What was asked of the AI:** Continue Phase 2 with the paginated, filterable claims officer worklist, claim details/actions, and basic workload summary. Preserve the single-service REST/Kafka architecture and market boundaries.
+
+**What was implemented for Step 10:**
+- Added an Angular officer route with market/status/assigned-officer filters, pagination, status counts, claim details, and controls for assignment, information requests, assessment, and settlement/rejection.
+- Connected the controls to existing claim APIs and generated a fresh idempotency key for each mutation. UI actions are shown only for applicable statuses and assigned-officer ownership; server-side domain rules remain authoritative.
+- Moved workload summary routing into the shared workload endpoint group so both officers and managers can use the existing summary resource. Each requested market is checked against the caller's development market context; manager cross-market access remains intact.
+- Added API integration coverage for same-market officer summary access and cross-market denial, plus a focused Angular role/market initialization test.
+
+**Trade-offs and boundaries:**
+- The officer summary reuses the existing summary query and route rather than creating a parallel endpoint or introducing more infrastructure.
+- Role headers remain a development-only stub; market filtering in the UI is convenience, while API market checks and domain assignment rules enforce the demo's boundaries.
+- The OpenAPI client remains deferred until the manager route is added and the feature surface is stable, matching the owner's prior instruction.
+
+**Validation:** API build succeeded with 0 warnings and 0 errors; the targeted Testcontainers API end-to-end test passed. Angular tests passed (8 tests total) and the production build succeeded without stylesheet-budget warnings.
+
+**Status:** Step 10 implementation and validation completed at 17:44 +08. Step 11 remains to be implemented.

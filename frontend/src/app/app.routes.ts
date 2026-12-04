@@ -7,5 +7,10 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/claimant/claimant.component').then((module) => module.ClaimantComponent),
   },
+  {
+    path: 'officer',
+    loadComponent: () =>
+      import('./features/officer/officer.component').then((module) => module.OfficerComponent),
+  },
   { path: '**', redirectTo: 'claimant' },
 ];

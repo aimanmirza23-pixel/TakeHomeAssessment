@@ -18,7 +18,9 @@ Steps 1–6 are implemented. The persistence path writes domain events to a Post
 
 Phase 2 Step 8 is implemented: the Angular workspace has development/production environments, an API proxy, a development-only role and market context, and a correlation/role-header interceptor. Aspire starts the Angular dev server alongside the backend, installing npm dependencies as needed. Its production build and six focused tests passed during Step 8 validation. Step 8 is complete.
 
-Phase 2 Step 9 is implemented: the claimant portal uses fictional seeded profiles to submit claims, view a market-scoped claim list and detail, and answer information requests. A read-only development endpoint exposes only the seeded profile ID, name, and market; claimant listing is scoped by both claimant ID and market. Claimant onboarding remains out of scope. Steps 10–11 are next.
+Phase 2 Step 9 is implemented: the claimant portal uses fictional seeded profiles to submit claims, view a market-scoped claim list and detail, and answer information requests. A read-only development endpoint exposes only the seeded profile ID, name, and market; claimant listing is scoped by both claimant ID and market. Claimant onboarding remains out of scope.
+
+Phase 2 Step 10 is implemented: officers have a filterable, paginated market worklist, claim details and lifecycle actions, and a workload summary. The shared summary endpoint now permits officers to query only their authorized markets while managers retain cross-market access. Step 11 is next.
 
 ### Assessment-use restrictions
 
@@ -108,8 +110,7 @@ docker compose up -d
 
 ## Next Steps
 
-1. Implement Step 10: officer worklist, claim actions, and workload summary
-2. Implement Step 11: manager liability exposure and cross-market summary
+1. Implement Step 11: manager liability exposure and cross-market summary
 
 ### Persistence
 

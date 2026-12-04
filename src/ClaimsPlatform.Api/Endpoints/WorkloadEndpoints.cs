@@ -25,6 +25,13 @@ public static class WorkloadEndpoints
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status403Forbidden);
 
+        workload.MapGet("/summary", GetWorkloadSummaryAsync)
+            .WithName("GetWorkloadSummary")
+            .WithSummary("Returns claim counts grouped by status and market.")
+            .WithDescription("Only requested markets listed in X-Market-Codes are included.")
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden);
+
         return workload;
     }
 
@@ -44,6 +51,26 @@ public static class WorkloadEndpoints
 
         var result = await service.GetWorkloadAsync(
             new ClaimWorkloadQuery(marketCode, assignedOfficerId, status, page ?? 1, pageSize ?? 20),
+            cancellationToken);
+        return TypedResults.Ok(result);
+    }
+
+    private static async Task<Results<Ok<IReadOnlyList<WorkloadSummaryDto>>, ProblemHttpResult>>
+        GetWorkloadSummaryAsync(
+            string marketCodes,
+            HttpContext httpContext,
+            IClaimsApplicationService service,
+            CancellationToken cancellationToken)
+    {
+        var requestedMarkets = marketCodes.Split(
+            ',',
+            StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var user = RequestUserContext.Get(httpContext);
+        if (requestedMarkets.Any(market => !user.CanAccessMarket(market)))
+            return ApiEndpointResults.ForbiddenMarket();
+
+        var result = await service.GetWorkloadSummaryAsync(
+            new WorkloadSummaryQuery(requestedMarkets),
             cancellationToken);
         return TypedResults.Ok(result);
     }

@@ -18,7 +18,7 @@ Open `http://localhost:4200`. The development server proxies `/api/**` to the AP
 
 The role preview supports Claimant, ClaimsOfficer, and Manager contexts, with the six market codes. In development, the HTTP interceptor adds `X-Correlation-Id` and the selected role headers to API calls. Those role headers are only a development stub, not authentication; production builds strip them. Claimant API calls still require an existing claimant profile ID.
 
-The claimant route (`/claimant`) lists fictional seeded profiles, submits claims, tracks owned claims, and responds to information requests. The profile lookup endpoint is development-only and does not provide onboarding. All demo data is fictional.
+The claimant route (`/claimant`) lists fictional seeded profiles, submits claims, tracks owned claims, and responds to information requests. The officer route (`/officer`) provides a market-scoped, filterable worklist, detail actions, and a status summary. The profile lookup endpoint is development-only and does not provide onboarding. All demo data is fictional.
 
 ## Checks
 

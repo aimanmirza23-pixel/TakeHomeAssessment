@@ -1,6 +1,12 @@
 import { Component, inject } from '@angular/core';
 import { APP_ENVIRONMENT } from './core/app-environment';
-import { MARKET_CODES, MarketCode, RoleContextService, USER_ROLES } from './core/role-context.service';
+import {
+  MARKET_CODES,
+  MarketCode,
+  RoleContextService,
+  UserRole,
+  USER_ROLES,
+} from './core/role-context.service';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 @Component({
@@ -16,6 +22,10 @@ export class App {
   readonly roles = USER_ROLES;
   readonly markets = MARKET_CODES;
   readonly apiBaseUrl = inject(APP_ENVIRONMENT).apiBaseUrl;
+
+  activateRole(role: UserRole): void {
+    this.roleContext.setRole(role);
+  }
 
   updateRole(event: Event): void {
     const selectedRole = USER_ROLES.find(

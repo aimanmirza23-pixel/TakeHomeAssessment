@@ -8,7 +8,15 @@
       </span>
     </a>
     <nav class="workspace-nav" aria-label="Workspace sections">
-      <a routerLink="/claimant" routerLinkActive="nav-link-active">Claimant</a>
+      <a routerLink="/claimant" routerLinkActive="nav-link-active" (click)="activateRole('Claimant')">
+        Claimant
+      </a>
+      <a routerLink="/officer" routerLinkActive="nav-link-active" (click)="activateRole('ClaimsOfficer')">
+        Officer
+      </a>
+      <a routerLink="/manager" routerLinkActive="nav-link-active" (click)="activateRole('Manager')">
+        Manager
+      </a>
     </nav>
     <span class="environment-badge"><span aria-hidden="true"></span> Development</span>
   </header>
@@ -16,18 +24,18 @@
   <main>
     <section class="hero" aria-labelledby="page-title">
       <div>
-        <p class="eyebrow">PHASE 2 · STEP 9</p>
-        <h1 id="page-title">A clearer way to move claims forward.</h1>
+        <p class="eyebrow">PHASE 2 · STEPS 9–11</p>
+        <h1 id="page-title">One clear view of every claim.</h1>
         <p class="hero-copy">
-          Submit a fictional claim, follow its progress, and respond to information requests.
-          Choose a seeded profile to get started.
+          Claimant, officer, and manager workspaces for a fictional six-market claims platform.
+          Choose a workspace to continue.
         </p>
       </div>
-      <div class="hero-aside" aria-label="Claimant journey">
-        <span class="aside-label">CLAIMANT JOURNEY</span>
-        <div><span>01</span> Choose a demo profile</div>
-        <div><span>02</span> Submit and track a claim</div>
-        <div><span>03</span> Respond to requests</div>
+      <div class="hero-aside" aria-label="Workspace capabilities">
+        <span class="aside-label">WORKSPACE CAPABILITIES</span>
+        <div><span>01</span> Claim submission and tracking</div>
+        <div><span>02</span> Market-scoped officer work</div>
+        <div><span>03</span> Regional liability overview</div>
       </div>
     </section>
 

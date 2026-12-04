@@ -20,7 +20,7 @@ describe('App', () => {
     fixture.detectChanges();
 
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('A clearer way');
+    expect(compiled.querySelector('h1')?.textContent).toContain('One clear view');
     expect(compiled.querySelectorAll('.market-option')).toHaveLength(6);
   });
 
