@@ -7,14 +7,16 @@ Young Graduate Programme – Take-Home Assessment (Full-stack Developer)
 - Local orchestration: .NET Aspire AppHost 13.6.5 (.NET 10)
 - Database: PostgreSQL 16
 - Messaging: Apache Kafka (KRaft)
-- Frontend: Angular (full app – both roles)
+- Frontend: Angular 22 (standalone application)
 - Architecture: Single service + well-defined domain events
 
 ---
 
-## Current Status (Phase 1 – Steps 4–7)
+## Current Status
 
 Steps 1–6 are implemented. The persistence path writes domain events to a PostgreSQL outbox in the same transaction as claim changes, and a background dispatcher retries Kafka delivery. The solution builds, and all six Testcontainers integration tests passed in the current environment, including the claim lifecycle, outbox-to-Kafka delivery, and market-boundary checks. The Aspire launcher was not rerun as part of this follow-up.
+
+Phase 2 Step 8 is implemented: the Angular workspace has development/production environments, an API proxy, a development-only role and market context, and a correlation/role-header interceptor. Its production build and six focused tests pass. Steps 9–11 have not started; Step 8 is paused for owner review.
 
 ### Assessment-use restrictions
 
@@ -25,6 +27,7 @@ Use fictional claim/person data only. Do not include proprietary insurer informa
 ```
 claims-platform/
 ├── ClaimsPlatform.sln
+├── frontend/                    # Angular workspace
 ├── docker-compose.yml          # Postgres + Kafka + Kafka UI
 ├── run-dev.ps1                 # One-command Aspire startup on Windows
 ├── AI_WORKING_JOURNAL.md
@@ -57,7 +60,7 @@ This follows a pragmatic clean/modular layout suitable for a time-boxed assessme
 - Docker Desktop running
 - .NET 10 SDK for the Aspire AppHost
 - .NET 8 runtime for the API
-- Node.js 18+ (for Angular later)
+- Node.js 24.15+ (for Angular 22)
 
 ### Start the backend stack
 ```bash
@@ -72,7 +75,27 @@ dotnet run --project src/ClaimsPlatform.AppHost
 
 Stop the AppHost with `Ctrl+C`. Aspire stops the containers it started; named data volumes are retained.
 
-The API publishes its OpenAPI document at `/swagger/v1/swagger.json`. Use that document as the source for a generated Angular client when the frontend is added.
+The API publishes its OpenAPI document at `/swagger/v1/swagger.json`. It remains the frontend contract source; a generated client can be considered after the UI route contracts are reviewed.
+
+### Start the Angular workspace
+
+With the backend running through Aspire, start Angular in a second terminal:
+
+```powershell
+cd frontend
+npm ci
+npm start
+```
+
+Open `http://localhost:4200`. The Angular development server proxies `/api/**` to the API at `http://localhost:5051`, so local browser calls use the same origin and do not require a separate CORS setup. The development role switcher supplies the API's role stub headers only in development; it is not authentication, and production builds remove those headers.
+
+The workspace checks are:
+
+```powershell
+npm test -- --watch=false
+npm run build
+npm run build -- --configuration production
+```
 
 Docker Compose remains an infrastructure-only fallback:
 ```bash
@@ -83,8 +106,8 @@ docker compose up -d
 
 ## Next Steps
 
-1. Verify `.\run-dev.ps1` on the owner’s local setup
-2. Review the completed Phase 1 backend and its documented delivery/security trade-offs
+1. Review Phase 2 Step 8 before proceeding to Step 9
+2. Before Step 9, choose whether to use seeded claimant demo profiles or add claimant onboarding; the API currently requires an existing claimant profile
 
 ### Persistence
 

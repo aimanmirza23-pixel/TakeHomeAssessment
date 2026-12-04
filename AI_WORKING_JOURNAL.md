@@ -292,3 +292,29 @@ Owner review of solution layout + docker-compose.yml before we proceed to Domain
 **Journal integrity note:** Entry 011 accurately records that Docker-backed verification was blocked at 01:27. This later entry records the subsequent successful container-backed verification; earlier entries were not rewritten to imply otherwise.
 
 **Assessment compliance note:** Documentation prohibits public hosting and proprietary data/branding assets and specifies fictional samples. No brand assets or third-party proprietary materials were added. Project identifiers use a neutral assessment name.
+
+## Entry 013 – 2026-12-04 17:10 +08 | Phase 2 Step 8 – Angular Workspace Foundations
+
+**What was asked of the AI:** Begin Phase 2 Step 8, describe the workflow and possible improvements, and stop for review before Step 9. Keep the assessment local and use fictional data.
+
+**What was implemented:**
+- Created a strict Angular 22 standalone workspace with routing, SCSS, and Vitest.
+- Added development and production environment settings. The development server proxies `/api/**` to the API's local HTTP port, avoiding a separate CORS configuration.
+- Added a typed role-context service for Claimant, ClaimsOfficer, Manager, and the six market codes.
+- Added a responsive local-preview shell and an HTTP interceptor that supplies correlation IDs and development role headers only for API requests. Production configuration strips development role headers.
+- Replaced the generated starter instructions with frontend and root setup documentation.
+
+**Trade-offs and boundaries:**
+- The role switcher is a development convenience, not authentication. Production role headers are explicitly removed; production authentication remains out of scope.
+- The API's OpenAPI document remains the contract source, but a generated Angular client is deferred until the feature routes settle.
+- The frontend proxy targets the current local API port (5051); update its target if the API launch profile changes.
+- No backend onboarding changes or Phase 2 Steps 9–11 were included. The claimant API still requires an existing claimant profile.
+
+**Possible improvements for owner review (not implemented):**
+- Generate a typed client from OpenAPI after the Step 9–11 API usage is clear.
+- Register the Angular development server with Aspire for one-command full-stack startup; this would add frontend process orchestration without changing the single-service backend.
+- For Step 9, use fictional seeded claimant demo profiles (smallest assessment scope) or add a claimant onboarding endpoint (more complete, but expands backend scope).
+
+**Validation:** `npm install` completed with zero reported vulnerabilities; npm warned that install scripts for four dependencies were not approved. Angular development and production builds succeeded, and all 6 unit tests passed. No public deployment was performed.
+
+**Status:** Step 8 implementation complete at 17:10 +08; paused for owner review before Step 9.

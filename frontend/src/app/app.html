@@ -1,0 +1,100 @@
+<div class="app-shell">
+  <header class="topbar">
+    <a class="brand" routerLink="/" aria-label="Claims portal home">
+      <span class="brand-mark" aria-hidden="true">CP</span>
+      <span class="brand-copy">
+        <strong>Claims portal</strong>
+        <small>APAC OPERATIONS</small>
+      </span>
+    </a>
+    <span class="environment-badge"><span aria-hidden="true"></span> Development</span>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">PHASE 2 · STEP 8</p>
+        <h1 id="page-title">A clearer way to move claims forward.</h1>
+        <p class="hero-copy">
+          One shared workspace for claimants, claims officers, and managers across six markets.
+          Choose a development role to prepare the local API context.
+        </p>
+      </div>
+      <div class="hero-aside" aria-label="Platform foundations">
+        <span class="aside-label">CORE FOUNDATIONS</span>
+        <div><span>01</span> Role-aware workspace</div>
+        <div><span>02</span> REST API integration</div>
+        <div><span>03</span> Correlated requests</div>
+      </div>
+    </section>
+
+    <section class="context-card" aria-labelledby="context-heading">
+      <div class="card-heading">
+        <div>
+          <p class="eyebrow">LOCAL PREVIEW</p>
+          <h2 id="context-heading">Request context</h2>
+        </div>
+        <span class="context-status">Applied to API requests</span>
+      </div>
+
+      <div class="context-fields">
+        <label class="field" for="role">
+          <span>Preview role</span>
+          <select id="role" [value]="context().role" (change)="updateRole($event)">
+            @for (role of roles; track role) {
+              <option [value]="role">{{ role }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="field" for="user-id">
+          <span>User ID</span>
+          <input
+            id="user-id"
+            type="text"
+            autocomplete="off"
+            [value]="context().userId"
+            (input)="updateUserId($event)"
+            placeholder="Enter a demo profile or officer ID"
+          />
+        </label>
+      </div>
+
+      <fieldset class="market-field">
+        <legend>Markets in this preview</legend>
+        <div class="market-list">
+          @for (market of markets; track market) {
+            <label class="market-option">
+              <input
+                type="checkbox"
+                [checked]="context().marketCodes.includes(market)"
+                (change)="toggleMarket(market)"
+              />
+              <span>{{ market }}</span>
+            </label>
+          }
+        </div>
+      </fieldset>
+
+      <p class="development-note">
+        Development-only role headers are sent to the local API. They are a demo stub, not
+        authentication. Claimant requests must use the ID of an existing claimant profile.
+      </p>
+    </section>
+
+    <section class="next-card" aria-label="Upcoming workspace features">
+      <div>
+        <p class="eyebrow">NEXT</p>
+        <h2>Features arrive in reviewable steps</h2>
+      </div>
+      <p>Claimant portal · Officer workbench · Manager overview</p>
+    </section>
+
+    <router-outlet />
+  </main>
+
+  <footer>
+    <span>Fictional assessment data · Local development only</span>
+    <span>API base: <code>{{ apiBaseUrl }}</code></span>
+  </footer>
+</div>
