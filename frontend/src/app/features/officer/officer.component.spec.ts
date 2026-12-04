@@ -36,5 +36,11 @@ describe('OfficerComponent', () => {
     expect(context.role).toBe('ClaimsOfficer');
     expect(context.userId).toBe('officer-th-demo');
     expect(context.marketCodes).toEqual(['TH']);
+    expect(fixture.nativeElement.textContent).toContain('Team performance');
+
+    fixture.componentInstance.useMyQueue();
+    expect(api.getWorkload).toHaveBeenCalledWith(
+      expect.objectContaining({ assignedOfficerId: 'officer-th-demo' }),
+    );
   });
 });

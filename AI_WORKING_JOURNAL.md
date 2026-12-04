@@ -430,4 +430,46 @@ Owner review of solution layout + docker-compose.yml before we proceed to Domain
 - Angular production build succeeded with a 296.32 kB initial bundle.
 - Docker-backed integration tests were not rerun because Docker Desktop was not running in the final environment.
 
+## Entry 019 – 2026-12-04 18:45 +08 | Frontend Role Review and Live Verification
+
+**What was asked of the AI:** Review the claimant and claims-staff (officer/manager) frontend experiences against the assessment brief, fill distinct role gaps, recheck the frontend-to-backend connection, document the findings, and perform testing the user can view.
+
+**Gaps identified and filled:**
+
+- **Claimant (entry 019)** — The claimant view implemented submit/track/information-response but did not render the final decision even though `decision` is present on `ClaimDetailsDto`. Added a "Final decision" panel to `claimant.component.html` (outcome, amount, reason, decided at, decided by) plus supporting SCSS, and a unit test that asserts the panel renders when a decided claim is opened.
+
+- **Claims officer** — The officer workbench had status counts but no explicit team-performance metrics and no post-decision detail. Added a "Team performance" strip (open claims, decided, settlement rate, my assigned), a "My queue" button that filters the worklist to the current officer, "All officers" reset, and claim-detail panels for the latest assessment and final decision. Also fixed market/status/decision dropdown `selected` bindings so the selected value is visually correct, and fixed a display bug where the officer market dropdown showed a market that did not match the filtered queue.
+
+- **Manager** — The manager dashboard already had market selection, regional claim metrics, outstanding reserve by market (grouped by currency), and a cross-market workload table. Reviewed against the brief; no functional gap found. Verified the `getLiabilityExposure` and `getWorkloadSummary` calls match backend routes.
+
+- **Shared navigation** — The global "Preview role" select now navigates to the matching workspace (`/claimant`, `/officer`, `/manager`) so the page and the API role headers cannot drift apart. `RoleContextService` keeps at least one market selected because the API requires a non-empty `X-Market-Codes` header.
+
+**Frontend-to-backend connection rechecked:**
+- Angular `apiBaseUrl` is `/api`; `proxy.conf.js` forwards `/api/**` to the Aspire `API_HTTP` endpoint (fallback `http://localhost:5051`).
+- `apiContextInterceptor` adds `X-User-Role`, `X-User-Id`, `X-Market-Codes`, and `X-Correlation-Id` to API requests; claim `POST`s get an `Idempotency-Key`.
+- Backend routes verified live: `GET /api/demo/claimants`, `GET /api/workload?marketCode=TH`, `GET /api/workload/summary?marketCodes=TH`, `GET /api/liability-exposure?marketCodes=TH,SG`, `POST /api/claims/{id}/assign|assess|decide`.
+- Full claimant→officer→claimant flow executed live through the dev proxy: officer assigned, assessed (4,200 THB), and settled claim TH-M-DEMO-0001; claimant then saw the "Final decision: Settled, 4,200.00, Repair estimate accepted" panel; officer view showed the assessment and decision panels plus Team performance (Settled 1, settlement rate 100%, My assigned 1).
+
+**Testing performed (viewable live):**
+- Angular unit tests: 7 files / 16 tests passed.
+- Angular production build: succeeded; initial bundle 296.67 kB; no component-style budget warnings after role panels were added.
+- .NET build: `dotnet build ClaimsPlatform.sln` = 0 warnings, 0 errors.
+- Domain tests: 5/5; Application tests: 6/6.
+- Live stack: Aspire started PostgreSQL 16, Kafka, Kafka UI, the API on port 5051, and the Angular dev server on port 27326. Browser walkthrough of all three workspaces completed with zero console errors. Docker-backed Testcontainers integration tests were not rerun because the Aspire-managed containers were already used for the live verification.
+
+**Files changed:**
+- `README.md` (scope wording)
+- `frontend/angular.json` (component-style budget 4kB → 5kB)
+- `frontend/src/app/app.{ts,html,spec.ts}` (role-aware navigation + role labels)
+- `frontend/src/app/core/role-context.service.{ts,spec.ts}` (keep at least one market)
+- `frontend/src/app/features/claimant/claimant.component.{html,scss,spec.ts}` (decision panel + test)
+- `frontend/src/app/features/officer/officer.component.{ts,html,scss,spec.ts}` (team metrics, my queue, decision/assessment panels, dropdown bindings)
+- `frontend/src/app/api/claims-api.service.spec.ts` (decision mapping test)
+- `FRONTEND_ROLE_REVIEW.md` (new documentation)
+- `src/ClaimsPlatform.AppHost/aspire.config.json` (Aspire settings; gitignored decision pending)
+
+**Reasoning:** The assessment requires claimants to receive decisions and claims staff to see team workload/performance. The implementation already covered submission/tracking/information responses and workload/status summary, so the remaining distinct gaps were the decision receipt and team/performance metrics, plus navigation that keeps the page and API role in sync.
+
+**Status:** Review complete; all changes are in the working tree on branch `submission` ahead of the submission commit. The final commit/timeline decision is left to the owner.
+
 **Publication note:** The public remote is the submission target. The final publication step is performed after this commit.

@@ -121,7 +121,9 @@
           [disabled]="isLoadingProfiles() || profiles().length === 0"
         >
           @for (profile of profiles(); track profile.claimantId) {
-            <option [value]="profile.claimantId">{{ profile.fullName }} · {{ profile.marketCode }}</option>
+            <option [value]="profile.claimantId" [selected]="profile.claimantId === selectedProfileId()">
+              {{ profile.fullName }} · {{ profile.marketCode }}
+            </option>
           }
         </select>
       </label>
@@ -146,6 +148,7 @@
         <p class="claim-description">{{ claim.description }}</p>
         <dl class="detail-list">
           <div><dt>Incident</dt><dd>{{ claim.incidentDate | date: 'mediumDate' }}</dd></div>
+          <div><dt>Reported</dt><dd>{{ claim.reportedAt | date: 'mediumDate' }}</dd></div>
           <div><dt>Estimated</dt><dd>{{ claim.estimatedLiability | number: '1.2-2' }}</dd></div>
           <div><dt>Reserve</dt><dd>{{ claim.reserveAmount | number: '1.2-2' }}</dd></div>
         </dl>
@@ -184,6 +187,21 @@
             }
           }
         </div>
+
+        @if (claim.decision; as decision) {
+          <div class="decision-panel" [attr.data-outcome]="decision.outcome">
+            <div class="decision-heading">
+              <h4>Final decision</h4>
+              <span class="status-pill" [attr.data-status]="claim.status">{{ decision.outcome }}</span>
+            </div>
+            <p class="decision-amount">{{ decision.amount | number: '1.2-2' }}</p>
+            <p class="decision-reason">{{ decision.reason }}</p>
+            <dl class="detail-list">
+              <div><dt>Decided</dt><dd>{{ decision.decidedAt | date: 'medium' }}</dd></div>
+              <div><dt>Decided by</dt><dd>{{ decision.decidedByOfficerId }}</dd></div>
+            </dl>
+          </div>
+        }
       </article>
     }
   </aside>

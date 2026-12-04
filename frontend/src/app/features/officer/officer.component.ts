@@ -47,6 +47,18 @@ export class OfficerComponent implements OnInit {
     Math.max(1, Math.ceil((this.worklist()?.totalCount ?? 0) / this.pageSize)),
   );
   readonly workloadSummary = signal<WorkloadSummaryDto[]>([]);
+  readonly myAssignedCount = signal<number | null>(null);
+  readonly totalTeamClaims = computed(() =>
+    this.workloadSummary().reduce((total, entry) => total + entry.claimCount, 0),
+  );
+  readonly settledClaims = computed(() => this.summaryCount('Settled'));
+  readonly rejectedClaims = computed(() => this.summaryCount('Rejected'));
+  readonly decidedClaims = computed(() => this.settledClaims() + this.rejectedClaims());
+  readonly openTeamClaims = computed(() => this.totalTeamClaims() - this.decidedClaims());
+  readonly settlementRate = computed(() => {
+    const decided = this.decidedClaims();
+    return decided === 0 ? 0 : Math.round((this.settledClaims() / decided) * 100);
+  });
   readonly selectedClaim = signal<ClaimDetailsDto | null>(null);
   readonly requestQuestion = signal('');
   readonly assessmentNotes = signal('');
@@ -131,6 +143,18 @@ export class OfficerComponent implements OnInit {
   }
 
   applyFilters(): void {
+    this.pageNumber.set(1);
+    this.loadWorklist();
+  }
+
+  useMyQueue(): void {
+    this.assignedOfficerFilter.set(this.officerId);
+    this.pageNumber.set(1);
+    this.loadWorklist();
+  }
+
+  clearOfficerFilter(): void {
+    this.assignedOfficerFilter.set('');
     this.pageNumber.set(1);
     this.loadWorklist();
   }
@@ -277,12 +301,33 @@ export class OfficerComponent implements OnInit {
       next: (summary) => {
         this.workloadSummary.set(summary);
         this.isLoadingSummary.set(false);
+        this.loadMyAssignedCount();
       },
       error: (error: unknown) => {
         this.isLoadingSummary.set(false);
+        this.myAssignedCount.set(null);
         this.showError(error);
       },
     });
+  }
+
+  private loadMyAssignedCount(): void {
+    if (!this.officerId) {
+      this.myAssignedCount.set(null);
+      return;
+    }
+
+    this.api
+      .getWorkload({
+        marketCode: this.selectedMarket(),
+        page: 1,
+        pageSize: 1,
+        assignedOfficerId: this.officerId,
+      })
+      .subscribe({
+        next: (result) => this.myAssignedCount.set(result.totalCount),
+        error: () => this.myAssignedCount.set(null),
+      });
   }
 
   private runAction(

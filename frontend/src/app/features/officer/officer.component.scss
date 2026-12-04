@@ -127,11 +127,26 @@
   color: #245c4b;
 }
 
+.filter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .summary-strip {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 10px;
   margin: 14px 0;
+}
+
+.performance-heading {
+  margin-top: 16px;
+}
+
+.performance-strip {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 0;
 }
 
 .summary-card {

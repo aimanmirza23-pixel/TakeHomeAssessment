@@ -18,7 +18,7 @@
     <span>Market</span>
     <select id="officer-market" [value]="selectedMarket()" (change)="setMarket($event)">
       @for (market of markets; track market) {
-        <option [value]="market">{{ market }}</option>
+        <option [value]="market" [selected]="market === selectedMarket()">{{ market }}</option>
       }
     </select>
   </label>
@@ -27,7 +27,7 @@
     <select id="officer-status" [value]="statusFilter()" (change)="setStatusFilter($event)">
       <option value="">All statuses</option>
       @for (status of statuses; track status) {
-        <option [value]="status">{{ status }}</option>
+        <option [value]="status" [selected]="status === statusFilter()">{{ status }}</option>
       }
     </select>
   </label>
@@ -41,7 +41,18 @@
       placeholder="Any officer"
     />
   </label>
-  <button class="button button-primary" type="button" (click)="applyFilters()">Apply filters</button>
+  <div class="filter-actions">
+    <button class="button button-primary" type="button" (click)="applyFilters()">Apply filters</button>
+    <button class="button button-secondary" type="button" (click)="useMyQueue()">My queue</button>
+    <button
+      class="button button-secondary"
+      type="button"
+      (click)="clearOfficerFilter()"
+      [disabled]="!assignedOfficerFilter()"
+    >
+      All officers
+    </button>
+  </div>
 </section>
 
 <section class="summary-strip" aria-label="Workload summary">
@@ -51,6 +62,27 @@
       <strong>{{ isLoadingSummary() ? '—' : summaryCount(status) }}</strong>
     </article>
   }
+</section>
+
+<p class="eyebrow performance-heading">Team performance</p>
+
+<section class="summary-strip performance-strip" aria-label="Team performance">
+  <article class="summary-card">
+    <span>Open claims</span>
+    <strong>{{ isLoadingSummary() ? '—' : openTeamClaims() }}</strong>
+  </article>
+  <article class="summary-card">
+    <span>Decided</span>
+    <strong>{{ isLoadingSummary() ? '—' : decidedClaims() }}</strong>
+  </article>
+  <article class="summary-card">
+    <span>Settlement rate</span>
+    <strong>{{ isLoadingSummary() ? '—' : settlementRate() + '%' }}</strong>
+  </article>
+  <article class="summary-card">
+    <span>My assigned</span>
+    <strong>{{ myAssignedCount() === null ? '—' : myAssignedCount() }}</strong>
+  </article>
 </section>
 
 <section class="officer-layout">
@@ -127,6 +159,31 @@
         <div><dt>Reserve</dt><dd>{{ claim.reserveAmount | number: '1.2-2' }}</dd></div>
         <div><dt>Assigned to</dt><dd>{{ claim.assignedOfficerId || 'Unassigned' }}</dd></div>
       </dl>
+
+      @if (claim.assessment) {
+        <div class="action-section">
+          <h4>Latest assessment</h4>
+          <dl class="detail-list">
+            <div><dt>Recommended</dt><dd>{{ claim.assessment.recommendedAmount | number: '1.2-2' }}</dd></div>
+            <div><dt>Assessed by</dt><dd>{{ claim.assessment.assessedByOfficerId }}</dd></div>
+            <div><dt>Assessed</dt><dd>{{ claim.assessment.assessedAt | date: 'medium' }}</dd></div>
+          </dl>
+          <p class="claim-description">{{ claim.assessment.notes }}</p>
+        </div>
+      }
+
+      @if (claim.decision) {
+        <div class="action-section">
+          <h4>Final decision</h4>
+          <dl class="detail-list">
+            <div><dt>Outcome</dt><dd>{{ claim.decision.outcome }}</dd></div>
+            <div><dt>Amount</dt><dd>{{ claim.decision.amount | number: '1.2-2' }}</dd></div>
+            <div><dt>Decided by</dt><dd>{{ claim.decision.decidedByOfficerId }}</dd></div>
+            <div><dt>Decided</dt><dd>{{ claim.decision.decidedAt | date: 'medium' }}</dd></div>
+          </dl>
+          <p class="claim-description">{{ claim.decision.reason }}</p>
+        </div>
+      }
 
       @if (claim.status === 'Submitted' || claim.status === 'UnderReview') {
         <button
@@ -208,8 +265,8 @@
           <label class="field" for="decision-outcome">
             <span>Outcome</span>
             <select id="decision-outcome" [value]="decisionOutcome()" (change)="setDecisionOutcome($event)">
-              <option value="Settled">Settle</option>
-              <option value="Rejected">Reject</option>
+              <option value="Settled" [selected]="decisionOutcome() === 'Settled'">Settle</option>
+              <option value="Rejected" [selected]="decisionOutcome() === 'Rejected'">Reject</option>
             </select>
           </label>
           <label class="field" for="decision-amount">

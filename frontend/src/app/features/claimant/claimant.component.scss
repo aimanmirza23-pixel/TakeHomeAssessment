@@ -290,6 +290,47 @@
   text-align: right;
 }
 
+.decision-panel {
+  margin-top: 18px;
+  padding-top: 17px;
+  border-top: 1px solid #e8eeee;
+}
+
+.decision-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.decision-heading h4 {
+  margin: 0;
+  color: #283c43;
+  font-size: 13px;
+}
+
+.decision-amount {
+  margin: 12px 0 4px;
+  color: #1b6453;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.decision-panel[data-outcome='Rejected'] .decision-amount {
+  color: #943d31;
+}
+
+.decision-reason {
+  margin: 0;
+  color: #43535a;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.decision-panel .detail-list {
+  margin-bottom: 0;
+}
+
 .information-requests {
   padding-top: 17px;
   border-top: 1px solid #e8eeee;

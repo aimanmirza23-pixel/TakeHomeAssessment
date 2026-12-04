@@ -5,7 +5,7 @@ Local-only full-stack assessment demo for a fictional six-market claims workflow
 ## Delivered scope
 
 - **Phase 1:** .NET 8 modular API, domain lifecycle, PostgreSQL persistence, transactional outbox, Kafka event publishing, OpenAPI, idempotency, and market-boundary checks.
-- **Phase 2:** Angular claimant portal, claims officer workbench, and manager liability/workload view.
+- **Phase 2:** Angular claimant portal with decision receipt, claims officer workbench with team-performance metrics, and manager liability/workload view.
 - **Phase 3 Step 12:** handover documentation and a [demo checklist](DEMO_CHECKLIST.md).
 
 ## Architecture decisions

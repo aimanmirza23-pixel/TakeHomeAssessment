@@ -39,4 +39,62 @@ describe('ClaimantComponent', () => {
     expect(context.marketCodes).toEqual(['TH']);
     expect(fixture.nativeElement.textContent).toContain('Sample Claimant Thailand');
   });
+
+  it('shows the final decision when the claimant opens a decided claim', async () => {
+    const claimId = '11111111-1111-1111-1111-111111111111';
+    const claimantId = '00000000-0000-0000-0000-000000000001';
+    const summary = {
+      claimId,
+      referenceNumber: 'TH-M-DEMO-0001',
+      marketCode: 'TH',
+      type: 'Motor' as const,
+      status: 'Settled' as const,
+      incidentDate: '2026-11-20T00:00:00Z',
+      reportedAt: '2026-11-21T09:00:00Z',
+      estimatedLiability: 5000,
+      reserveAmount: 0,
+      assignedOfficerId: 'officer-th-demo',
+    };
+    const details = {
+      ...summary,
+      claimantId,
+      description: 'Sample motor claim for Thailand.',
+      informationRequests: [],
+      assessment: null,
+      decision: {
+        outcome: 'Settled' as const,
+        amount: 4200,
+        reason: 'Repair estimate accepted.',
+        decidedByOfficerId: 'officer-th-demo',
+        decidedAt: '2026-12-04T10:00:00Z',
+      },
+    };
+    const api = {
+      getDemoClaimants: vi.fn().mockReturnValue(
+        of([{ claimantId, fullName: 'Sample Claimant Thailand', marketCode: 'TH' }]),
+      ),
+      getClaimantClaims: vi.fn().mockReturnValue(
+        of({ items: [summary], page: 1, pageSize: 20, totalCount: 1 }),
+      ),
+      getClaim: vi.fn().mockReturnValue(of(details)),
+      submitClaim: vi.fn(),
+      provideInformation: vi.fn(),
+    };
+
+    await TestBed.configureTestingModule({
+      imports: [ClaimantComponent],
+      providers: [{ provide: ClaimsApiService, useValue: api }],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(ClaimantComponent);
+    fixture.detectChanges();
+    fixture.componentInstance.selectClaim(claimId);
+    fixture.detectChanges();
+
+    const text = fixture.nativeElement.textContent;
+    expect(text).toContain('Final decision');
+    expect(text).toContain('Settled');
+    expect(text).toContain('4,200.00');
+    expect(text).toContain('Repair estimate accepted.');
+  });
 });

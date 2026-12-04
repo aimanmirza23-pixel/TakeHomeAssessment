@@ -28,4 +28,10 @@ describe('RoleContextService', () => {
       marketCodes: ['TH'],
     });
   });
+
+  it('keeps at least one market selected for API requests', () => {
+    service.toggleMarket('TH');
+
+    expect(service.context().marketCodes).toEqual(['TH']);
+  });
 });

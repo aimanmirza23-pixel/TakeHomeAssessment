@@ -1,10 +1,12 @@
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import { App } from './app';
 import { environment } from '../environments/environment';
 import { APP_ENVIRONMENT } from './core/app-environment';
 
 describe('App', () => {
+  let router: Router;
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
@@ -13,6 +15,9 @@ describe('App', () => {
         { provide: APP_ENVIRONMENT, useValue: environment },
       ],
     }).compileComponents();
+
+    router = TestBed.inject(Router);
+    vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
   });
 
   it('renders the workspace and six market choices', () => {
@@ -39,5 +44,6 @@ describe('App', () => {
 
     expect(fixture.componentInstance.context().role).toBe('ClaimsOfficer');
     expect(fixture.componentInstance.context().userId).toBe('officer-demo-1');
+    expect(router.navigateByUrl).toHaveBeenCalledWith('/officer');
   });
 });

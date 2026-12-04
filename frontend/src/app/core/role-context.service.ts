@@ -43,6 +43,11 @@ export class RoleContextService {
         ? context.marketCodes.filter((code) => code !== marketCode)
         : [...context.marketCodes, marketCode];
 
+      // The API requires at least one market header; keep the last selection.
+      if (marketCodes.length === 0) {
+        return context;
+      }
+
       return { ...context, marketCodes };
     });
   }

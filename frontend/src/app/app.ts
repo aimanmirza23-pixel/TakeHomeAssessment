@@ -7,7 +7,7 @@ import {
   UserRole,
   USER_ROLES,
 } from './core/role-context.service';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 @Component({
   imports: [RouterLink, RouterLinkActive, RouterOutlet],
@@ -17,6 +17,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 })
 export class App {
   private readonly roleContext = inject(RoleContextService);
+  private readonly router = inject(Router);
 
   readonly context = this.roleContext.context;
   readonly roles = USER_ROLES;
@@ -36,6 +37,18 @@ export class App {
     }
 
     this.roleContext.setRole(selectedRole);
+    void this.router.navigateByUrl(this.roleRoute(selectedRole));
+  }
+
+  roleLabel(role: UserRole): string {
+    switch (role) {
+      case 'Claimant':
+        return 'Claimant';
+      case 'ClaimsOfficer':
+        return 'Claims officer';
+      case 'Manager':
+        return 'Regional manager';
+    }
   }
 
   updateUserId(event: Event): void {
@@ -44,5 +57,16 @@ export class App {
 
   toggleMarket(marketCode: MarketCode): void {
     this.roleContext.toggleMarket(marketCode);
+  }
+
+  private roleRoute(role: UserRole): string {
+    switch (role) {
+      case 'Claimant':
+        return '/claimant';
+      case 'ClaimsOfficer':
+        return '/officer';
+      case 'Manager':
+        return '/manager';
+    }
   }
 }

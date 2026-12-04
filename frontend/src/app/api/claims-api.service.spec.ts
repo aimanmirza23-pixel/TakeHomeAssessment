@@ -98,4 +98,56 @@ describe('ClaimsApiService', () => {
 
     expect(errorMessage).toBe('The API response is missing claimId.');
   });
+
+  it('maps the final decision so claimant and officer views can render it', () => {
+    let response: unknown;
+    TestBed.inject(ClaimsApiService)
+      .getClaim('claim-123', 'TH')
+      .subscribe((result) => (response = result));
+
+    const request = TestBed.inject(HttpTestingController).expectOne(
+      (candidate) => candidate.url === '/api/claims/claim-123',
+    );
+    expect(request.request.method).toBe('GET');
+    expect(request.request.params.get('marketCode')).toBe('TH');
+    request.flush({
+      claimId: 'claim-123',
+      referenceNumber: 'TH-2026-0001',
+      marketCode: 'TH',
+      type: 'Motor',
+      status: 'Settled',
+      claimantId: 'claimant-123',
+      incidentDate: '2026-12-01',
+      reportedAt: '2026-12-02T10:00:00Z',
+      description: 'Sample claim',
+      estimatedLiability: 5000,
+      reserveAmount: 0,
+      assignedOfficerId: 'officer-th-demo',
+      informationRequests: [],
+      assessment: {
+        notes: 'Repair estimate reviewed.',
+        recommendedAmount: 4200,
+        assessedByOfficerId: 'officer-th-demo',
+        assessedAt: '2026-12-04T09:00:00Z',
+      },
+      decision: {
+        outcome: 'Settled',
+        amount: 4200,
+        reason: 'Repair estimate accepted.',
+        decidedByOfficerId: 'officer-th-demo',
+        decidedAt: '2026-12-04T10:00:00Z',
+      },
+    });
+
+    expect(response).toMatchObject({
+      status: 'Settled',
+      assessment: { recommendedAmount: 4200 },
+      decision: {
+        outcome: 'Settled',
+        amount: 4200,
+        reason: 'Repair estimate accepted.',
+        decidedByOfficerId: 'officer-th-demo',
+      },
+    });
+  });
 });
