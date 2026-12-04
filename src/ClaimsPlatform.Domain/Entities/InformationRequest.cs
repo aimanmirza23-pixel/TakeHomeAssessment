@@ -1,4 +1,5 @@
 using ClaimsPlatform.Domain.Common;
+using ClaimsPlatform.Domain.Exceptions;
 
 namespace ClaimsPlatform.Domain.Entities;
 
@@ -17,9 +18,9 @@ public class InformationRequest : Entity
     public InformationRequest(Guid claimId, string question, string requestedByOfficerId)
     {
         if (string.IsNullOrWhiteSpace(question))
-            throw new ArgumentException("Question is required", nameof(question));
+            throw new DomainException("INVALID_INFORMATION_QUESTION", "Question is required.");
         if (string.IsNullOrWhiteSpace(requestedByOfficerId))
-            throw new ArgumentException("Officer id is required", nameof(requestedByOfficerId));
+            throw new DomainException("INVALID_OFFICER", "Officer id is required.");
 
         ClaimId = claimId;
         Question = question.Trim();
@@ -30,10 +31,10 @@ public class InformationRequest : Entity
     public void ProvideResponse(string response)
     {
         if (IsAnswered)
-            throw new InvalidOperationException("This information request has already been answered.");
+            throw new DomainException("INFORMATION_ALREADY_ANSWERED", "This information request has already been answered.");
 
         if (string.IsNullOrWhiteSpace(response))
-            throw new ArgumentException("Response is required", nameof(response));
+            throw new DomainException("INVALID_INFORMATION_RESPONSE", "Response is required.");
 
         Response = response.Trim();
         RespondedAt = DateTime.UtcNow;

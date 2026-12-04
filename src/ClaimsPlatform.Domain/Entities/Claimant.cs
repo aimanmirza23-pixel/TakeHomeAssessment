@@ -1,4 +1,6 @@
 using ClaimsPlatform.Domain.Common;
+using ClaimsPlatform.Domain.Exceptions;
+using ClaimsPlatform.Domain.ValueObjects;
 
 namespace ClaimsPlatform.Domain.Entities;
 
@@ -17,8 +19,8 @@ public class Claimant : Entity
             throw new ArgumentException("Full name is required", nameof(fullName));
         if (string.IsNullOrWhiteSpace(email))
             throw new ArgumentException("Email is required", nameof(email));
-        if (string.IsNullOrWhiteSpace(preferredMarketCode))
-            throw new ArgumentException("Preferred market code is required", nameof(preferredMarketCode));
+        if (!Market.IsValidCode(preferredMarketCode))
+            throw new DomainException("INVALID_MARKET", $"Market code '{preferredMarketCode}' is not supported.");
 
         FullName = fullName.Trim();
         Email = email.Trim().ToLowerInvariant();
