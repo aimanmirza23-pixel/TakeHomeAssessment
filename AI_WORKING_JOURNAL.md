@@ -289,7 +289,7 @@ Owner review of solution layout + docker-compose.yml before we proceed to Domain
 
 **Validation:** Full solution build succeeds with 0 warnings and 0 errors. All 5 Domain tests, 5 Application tests, and 6 Testcontainers integration tests pass in the current environment. The integration suite applied the migrations and verified the API lifecycle, outbox-to-Kafka events, and market-boundary checks. The Aspire launcher was not rerun in this follow-up.
 
-**Journal integrity note:** Entry 011 accurately records that Docker-backed verification was blocked at 01:27. This later entry records the subsequent successful container-backed verification; earlier entries were not rewritten to imply otherwise.
+**Journal integrity note:** Entry 011 accurately records that Docker-backed verification was blocked at 16:48. This later entry records the subsequent successful container-backed verification; earlier entries were not rewritten to imply otherwise.
 
 **Assessment compliance note:** Documentation prohibits public hosting and proprietary data/branding assets and specifies fictional samples. No brand assets or third-party proprietary materials were added. Project identifiers use a neutral assessment name.
 
@@ -417,3 +417,17 @@ Owner review of solution layout + docker-compose.yml before we proceed to Domain
 **Validation:** Documentation reviewed for consistency; `git diff --check` reported no whitespace errors for the current documentation changes. No application tests were rerun because this step changes documentation only.
 
 **Status:** Phase 3 Step 12 documentation is prepared for its own commit. The public repository is ready for the final publication step; the assessment remains local-only.
+
+## Session close – 2026-12-04 18:30 +08
+
+**Status:** Final handover complete. The repository is ready for submission and the application remains a locally runnable, fictional-data demo.
+
+**Verification at close:**
+- `dotnet build ClaimsPlatform.sln` succeeded with 0 warnings and 0 errors.
+- Domain tests passed 5/5.
+- Application tests passed 6/6.
+- Angular tests passed 13/13.
+- Angular production build succeeded with a 296.32 kB initial bundle.
+- Docker-backed integration tests were not rerun because Docker Desktop was not running in the final environment.
+
+**Publication note:** The public remote is the submission target. The final publication step is performed after this commit.
