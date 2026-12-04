@@ -1,0 +1,22 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+*.swp
+.DS_Store
+
+# Node / Angular (future)
+node_modules/
+dist/
+.angular/
+
+# IDE
+.idea/
+*.iml
+
+# Local secrets / env
+.appsettings.*.local.json
+.env
+*.pfx

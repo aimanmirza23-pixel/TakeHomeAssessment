@@ -51,4 +51,39 @@ Each entry records:
 
 ---
 
-## Entry 002 – (to be continued)
+## Entry 002 – 2026-12-04 15:06 +08 | Scaffolding – Solution + Docker Compose
+
+**What was asked of the AI:**  
+Owner chose option **B** – step-by-step. First create only the solution structure and Docker Compose, then pause for review before domain model.
+
+**What was accepted / done:**
+- Created .NET 8 solution `ClaimsPlatform.sln`
+- Four projects with clean layered references:
+  - `ClaimsPlatform.Api` (Web API entry point)
+  - `ClaimsPlatform.Application`
+  - `ClaimsPlatform.Domain`
+  - `ClaimsPlatform.Infrastructure`
+- Project reference graph correctly wired (Api → Application + Infrastructure, Application → Domain, Infrastructure → Application + Domain)
+- Removed default `Class1.cs` placeholders
+- Created `docker-compose.yml` with:
+  - PostgreSQL 16
+  - Kafka 3.7 in KRaft mode (no Zookeeper)
+  - Kafka UI on port 8080
+- Created initial `README.md` describing current state and how to start infrastructure
+- Committed structure (this entry)
+
+**What was challenged / overridden:**
+- None. Followed the explicit “pause after structure + compose” instruction.
+
+**Reasoning:**
+- Keeping the first concrete step small and reviewable matches the owner’s preferred control style.
+- KRaft mode chosen over Zookeeper-based Kafka for simpler local developer experience while still being “real Kafka”.
+- Bitnami Kafka image selected for reliable single-node KRaft configuration out of the box.
+- Kafka UI included because it makes the event-driven story visible and demonstrable during the walkthrough.
+
+**Current pause point:**  
+Owner review of solution layout + docker-compose.yml before we proceed to Domain model.
+
+---
+
+## Entry 003 – (next)

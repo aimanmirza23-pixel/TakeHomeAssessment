@@ -1,0 +1,79 @@
+# Claims Platform - Local Infrastructure
+# Usage: docker compose up -d
+# Then run the .NET API and Angular frontend separately.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: claims-db
+    environment:
+      POSTGRES_USER: claims_app
+      POSTGRES_PASSWORD: claims_dev_password
+      POSTGRES_DB: claims_platform
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U claims_app -d claims_platform"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - claims-net
+
+  # Kafka in KRaft mode (no Zookeeper) - simpler for local dev
+  kafka:
+    image: bitnami/kafka:3.7
+    container_name: claims-kafka
+    ports:
+      - "9092:9092"
+      - "9093:9093"
+    environment:
+      # KRaft settings
+      KAFKA_CFG_NODE_ID: 0
+      KAFKA_CFG_PROCESS_ROLES: controller,broker
+      KAFKA_CFG_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CFG_CONTROLLER_QUORUM_VOTERS: 0@kafka:9093
+      KAFKA_CFG_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      # Advertised for host machine clients
+      KAFKA_CFG_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_CFG_AUTO_CREATE_TOPICS_ENABLE: "true"
+      # Single-node settings
+      KAFKA_CFG_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_CFG_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_CFG_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_CFG_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      ALLOW_PLAINTEXT_LISTENER: "yes"
+    healthcheck:
+      test: ["CMD-SHELL", "kafka-topics.sh --bootstrap-server localhost:9092 --list || exit 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+    networks:
+      - claims-net
+
+  # Optional but very useful for inspecting topics/messages during demo
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    container_name: claims-kafka-ui
+    ports:
+      - "8080:8080"
+    environment:
+      KAFKA_CLUSTERS_0_NAME: local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
+      DYNAMIC_CONFIG_ENABLED: "true"
+    depends_on:
+      kafka:
+        condition: service_started
+    networks:
+      - claims-net
+
+volumes:
+  postgres_data:
+
+networks:
+  claims-net:
+    driver: bridge
