@@ -112,3 +112,26 @@ Owner review of solution layout + docker-compose.yml before we proceed to Domain
 - Documenting the dual-write risk instead of implementing a full outbox is an honest, high-signal decision for a 5-hour assessment.
 
 **Next:** Proceed to Domain layer implementation (entities, enums, domain events, status transitions) incorporating the multi-market and quality decisions.
+
+## Entry 004 – 2026-12-04 15:24 +08 | Step 1 – Domain Layer Foundations
+
+**What was asked of the AI:** Green light for Phase 1. Execute Step 1 (Domain Foundations).
+
+**What was accepted / implemented:**
+- Enums: ClaimType, ClaimStatus, DecisionOutcome
+- Value Object: Market (all six APAC markets with code, name, currency, timezone)
+- Common: Entity, AggregateRoot, DomainEvent
+- Exception: DomainException (with ErrorCode)
+- Entities: Claimant, InformationRequest, Assessment, Decision, Claim (skeleton with Submit factory)
+- Domain Events: ClaimCreated, ClaimStatusChanged, InformationRequested, InformationProvided, ClaimDecided, LiabilityUpdated
+
+**What was challenged / overridden:**
+- None.
+
+**Reasoning:**
+- Market is a proper value object with validation – supports the six-market requirement without over-engineering.
+- Claim is already an AggregateRoot and raises events in later steps.
+- Submit factory enforces basic invariants early.
+- All types compile cleanly.
+
+**Status:** Step 1 complete. Ready for owner review before Step 2 (behaviour & status transitions).
