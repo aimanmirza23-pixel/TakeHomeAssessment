@@ -86,4 +86,29 @@ Owner review of solution layout + docker-compose.yml before we proceed to Domain
 
 ---
 
-## Entry 003 – (next)
+## Entry 003 – 2026-12-04 15:14 +08 | Quality Package + Multi-Market Architecture
+
+**What was asked of the AI:**
+- Use the recommended Quality Package (Security A1/A3/A5, Speed B1/B3/B4/B5, Robustness C3–C8).
+- Create a detailed architecture that satisfies the background, tasks and deliverables **across six markets**.
+
+**What was accepted:**
+- Full Quality Package locked.
+- New `ARCHITECTURE.md` written covering:
+  - Six-market design (Market as first-class concept, logical isolation via MarketCode)
+  - Complete domain model + status lifecycle
+  - Domain events contract for Kafka
+  - Full REST surface for Claimant, Officer and Manager
+  - Explicit quality package implementation notes
+  - Known limitation (no full transactional outbox) documented
+  - Clear evolution path
+
+**What was challenged / overridden:**
+- None. Owner accepted the recommendation set.
+
+**Reasoning:**
+- Treating Market as a mandatory discriminator keeps the single-service decision intact while still making the platform genuinely multi-market.
+- Row-level MarketCode is the pragmatic choice under time pressure; it still allows managers to see regional exposure and keeps indexing simple.
+- Documenting the dual-write risk instead of implementing a full outbox is an honest, high-signal decision for a 5-hour assessment.
+
+**Next:** Proceed to Domain layer implementation (entities, enums, domain events, status transitions) incorporating the multi-market and quality decisions.
