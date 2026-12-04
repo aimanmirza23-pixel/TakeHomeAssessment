@@ -16,7 +16,7 @@ Young Graduate Programme – Take-Home Assessment (Full-stack Developer)
 
 Steps 1–6 are implemented. The persistence path writes domain events to a PostgreSQL outbox in the same transaction as claim changes, and a background dispatcher retries Kafka delivery. The solution builds, and all six Testcontainers integration tests passed in the current environment, including the claim lifecycle, outbox-to-Kafka delivery, and market-boundary checks. The Aspire launcher was not rerun as part of this follow-up.
 
-Phase 2 Step 8 is implemented: the Angular workspace has development/production environments, an API proxy, a development-only role and market context, and a correlation/role-header interceptor. Its production build and six focused tests pass. Steps 9–11 have not started; Step 8 is paused for owner review.
+Phase 2 Step 8 is implemented: the Angular workspace has development/production environments, an API proxy, a development-only role and market context, and a correlation/role-header interceptor. Aspire now starts the Angular dev server alongside the backend, installing npm dependencies as needed. Its production build and six focused tests pass. Steps 9–11 have not started; Step 8 is paused for owner review.
 
 ### Assessment-use restrictions
 
@@ -62,24 +62,24 @@ This follows a pragmatic clean/modular layout suitable for a time-boxed assessme
 - .NET 8 runtime for the API
 - Node.js 24.15+ (for Angular 22)
 
-### Start the backend stack
+### Start the full local stack
 ```bash
 .\run-dev.ps1
 ```
 
-Aspire starts PostgreSQL, Kafka, Kafka UI, and the .NET 8 API, waits for infrastructure readiness, and displays endpoints, status, and logs in its dashboard. Swagger/OpenAPI is available at `/swagger` on the `claims-api` endpoint. The equivalent direct command is:
+Aspire starts PostgreSQL, Kafka, Kafka UI, the .NET 8 API, and the Angular development server. It waits for the database and broker, installs frontend packages through npm, and displays endpoints, status, and logs in its dashboard. Swagger/OpenAPI is available at `/swagger` on the `claims-api` endpoint. The equivalent direct command is:
 
 ```bash
 dotnet run --project src/ClaimsPlatform.AppHost
 ```
 
-Stop the AppHost with `Ctrl+C`. Aspire stops the containers it started; named data volumes are retained.
+Stop the AppHost with `Ctrl+C`. Aspire stops its processes and containers; named database volumes are retained.
 
-The API publishes its OpenAPI document at `/swagger/v1/swagger.json`. It remains the frontend contract source; a generated client can be considered after the UI route contracts are reviewed.
+The API publishes its OpenAPI document at `/swagger/v1/swagger.json`. The OpenAPI document remains the frontend contract source; a typed Angular client will be generated after the feature routes settle.
 
-### Start the Angular workspace
+### Run only the Angular workspace (optional)
 
-With the backend running through Aspire, start Angular in a second terminal:
+For frontend-only work, install dependencies and start Angular in a second terminal:
 
 ```powershell
 cd frontend
@@ -87,7 +87,7 @@ npm ci
 npm start
 ```
 
-Open `http://localhost:4200`. The Angular development server proxies `/api/**` to the API at `http://localhost:5051`, so local browser calls use the same origin and do not require a separate CORS setup. The development role switcher supplies the API's role stub headers only in development; it is not authentication, and production builds remove those headers.
+Open `http://localhost:4200`. Without Aspire, the proxy defaults to the API at `http://localhost:5051`; under Aspire it uses the API endpoint supplied by the AppHost. Browser calls remain same-origin and need no separate CORS setup. The development role switcher supplies the API's role stub headers only in development; it is not authentication, and production builds remove those headers.
 
 The workspace checks are:
 
@@ -106,8 +106,8 @@ docker compose up -d
 
 ## Next Steps
 
-1. Review Phase 2 Step 8 before proceeding to Step 9
-2. Before Step 9, choose whether to use seeded claimant demo profiles or add claimant onboarding; the API currently requires an existing claimant profile
+1. Review the Step 8 Aspire startup integration
+2. Implement Step 9 using fictional seeded claimant demo profiles; claimant onboarding remains out of scope
 
 ### Persistence
 

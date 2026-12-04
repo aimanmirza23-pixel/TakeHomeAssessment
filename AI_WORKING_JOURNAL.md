@@ -318,3 +318,23 @@ Owner review of solution layout + docker-compose.yml before we proceed to Domain
 **Validation:** `npm install` completed with zero reported vulnerabilities; npm warned that install scripts for four dependencies were not approved. Angular development and production builds succeeded, and all 6 unit tests passed. No public deployment was performed.
 
 **Status:** Step 8 implementation complete at 17:10 +08; paused for owner review before Step 9.
+
+## Entry 014 – 2026-12-04 17:20 +08 | Owner Override – Aspire Frontend Activation
+
+**What was asked of the AI:** Adopt the plan to generate a typed Angular client after frontend routes settle; make one-command activation an Aspire-managed full-stack startup if it remains a priority; prefer fictional seeded claimant profiles over adding claimant onboarding.
+
+**Owner decisions recorded:**
+- Keep typed OpenAPI client generation deferred until the frontend route set is settled.
+- One-command local activation remains a priority; keep the API as a single backend service and have Aspire start the Angular development server as a separate frontend resource.
+- Plan Step 9 around the existing fictional claimant profiles. Do not expand the backend with claimant onboarding for this assessment scope.
+
+**What changed:**
+- Added the Aspire JavaScript integration and registered the Angular dev server with the AppHost. Aspire installs npm dependencies and passes the API endpoint to the Angular proxy.
+- Changed the proxy config to consume Aspire's API endpoint with a local-port fallback for frontend-only development.
+- Updated `run-dev.ps1` to validate the Node.js version required by Angular 22.
+- Pinned the AppHost PostgreSQL image to `16-alpine`, matching the documented stack; the package default selected PostgreSQL 18.3, which failed to start in this environment.
+- Updated the README and frontend README to describe full-stack Aspire startup and the deferred OpenAPI client.
+
+**Validation:** AppHost build succeeds with 0 warnings and 0 errors; Angular production build succeeds; all 6 Angular tests pass. The one-command launcher started PostgreSQL 16, Kafka, the API, and Angular under Aspire. A browser request through the Aspire-provided `/api` proxy reached the API and returned HTTP 200 with valid development role headers. The temporary Aspire containers were stopped after verification; the pre-existing unrelated PostgreSQL container was left running.
+
+**Status:** Aspire activation override implemented and verified at 17:20 +08. Step 9 remains the next implementation step, scoped to seeded fictional claimant profiles.
