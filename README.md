@@ -1,144 +1,89 @@
 # APAC Claims Platform
 
-Young Graduate Programme – Take-Home Assessment (Full-stack Developer)
+Local-only full-stack assessment demo for a fictional six-market claims workflow. Use fictional data only; do not add proprietary material or branding, and do not publicly host the application.
 
-**Stack (locked):**
-- Backend: C# / .NET 8
-- Local orchestration: .NET Aspire AppHost 13.6.5 (.NET 10)
-- Database: PostgreSQL 16
-- Messaging: Apache Kafka (KRaft)
-- Frontend: Angular 22 (standalone application)
-- Architecture: Single service + well-defined domain events
+## Delivered scope
 
----
+- **Phase 1:** .NET 8 modular API, domain lifecycle, PostgreSQL persistence, transactional outbox, Kafka event publishing, OpenAPI, idempotency, and market-boundary checks.
+- **Phase 2:** Angular claimant portal, claims officer workbench, and manager liability/workload view.
+- **Phase 3 Step 12:** handover documentation and a [demo checklist](DEMO_CHECKLIST.md).
 
-## Current Status
+## Architecture decisions
 
-Phase 1 backend implementation is complete. The persistence path writes domain events to a PostgreSQL outbox in the same transaction as claim changes, and a background dispatcher retries Kafka delivery. All six Testcontainers integration tests passed in the previous full run, including the claim lifecycle, outbox-to-Kafka delivery, and market-boundary checks. The Aspire launcher was not rerun as part of this follow-up.
+- Keep one backend service with clear Domain, Application, Infrastructure, and API boundaries. REST handles user actions and queries; Kafka carries downstream domain events.
+- Write claim changes and outbox records in one PostgreSQL transaction. A background dispatcher publishes asynchronously and retries failures.
+- Use .NET Aspire as the default local orchestrator for PostgreSQL, Kafka/Kafka UI, the API, and Angular. Testcontainers provides disposable infrastructure for integration tests. Docker Compose remains an optional infrastructure-only fallback.
+- Treat `MarketCode` as a first-class claim boundary and enforce market access in application/API queries. The manager view groups exposure by market and currency; it does not add unlike currencies.
+- Use the API's OpenAPI document as the frontend contract. `ng-openapi-gen` generates Angular request functions and models; `ClaimsApiService` validates optional generated response fields before returning feature models.
+- Keep all sample profiles and claims fictional and seeded. Claimant onboarding is not part of this assessment.
 
-Phase 2 Step 8 is implemented: the Angular workspace has development/production environments, an API proxy, a development-only role and market context, and a correlation/role-header interceptor. Aspire starts the Angular dev server alongside the backend, installing npm dependencies as needed. Its production build and six focused tests passed during Step 8 validation. Step 8 is complete.
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the detailed API, domain, event, and persistence design, and [AI_WORKING_JOURNAL.md](AI_WORKING_JOURNAL.md) for the decisions and overrides as they occurred.
 
-Phase 2 Step 9 is implemented: the claimant portal uses fictional seeded profiles to submit claims, view a market-scoped claim list and detail, and answer information requests. A read-only development endpoint exposes only the seeded profile ID, name, and market; claimant listing is scoped by both claimant ID and market. Claimant onboarding remains out of scope.
+## Known limitations
 
-Phase 2 Step 10 is implemented: officers have a filterable, paginated market worklist, claim details and lifecycle actions, and a workload summary. The shared summary endpoint now permits officers to query only their authorized markets while managers retain cross-market access.
+- The role and market headers are a development preview stub, **not authentication or authorization for production**. Do not expose this application publicly.
+- Market isolation is logical and enforced through application/API checks; database row-level security is not configured.
+- Kafka delivery is at-least-once. A crash after Kafka accepts an event but before the outbox row is marked published can cause a duplicate; downstream consumers must deduplicate by `event-id`. A dead-letter workflow and outbox-lag metrics are not included.
+- Kafka events are available for downstream consumers; notification, analytics, and finance consumers are not implemented.
+- There is no claimant onboarding, document upload, SSO, currency conversion, or production deployment.
+- The generated client must be regenerated when the API contract changes. The generation command reads the local OpenAPI endpoint; it is not a build-time network dependency.
 
-Phase 2 Step 11 is implemented: managers can review liability exposure per market and currency alongside cross-market workload counts. It reuses the existing REST endpoints and does not combine unlike currencies. The Angular app now uses a generated typed client from OpenAPI; generated optional response fields are checked before being exposed to feature code.
+## Prerequisites
 
-### Assessment-use restrictions
+- Docker Desktop with Docker Engine running
+- .NET 10 SDK for the Aspire AppHost and .NET 8 runtime for the API
+- Node.js 24.15 or newer and npm
 
-Use fictional claim/person data only. Do not include proprietary insurer information or branding assets, and do not publicly host the application. Keep the assessment demo local/private.
+## Run the full local stack
 
-### Solution Layout
+From the repository root in PowerShell:
 
-```
-claims-platform/
-├── ClaimsPlatform.sln
-├── frontend/                    # Angular workspace
-├── docker-compose.yml          # Postgres + Kafka + Kafka UI
-├── run-dev.ps1                 # One-command Aspire startup on Windows
-├── AI_WORKING_JOURNAL.md
-├── SCOPE_AND_ARCHITECTURE.md
-├── README.md
-├── src/
-│   ├── ClaimsPlatform.Api/            # ASP.NET Core Web API (entry point)
-│   ├── ClaimsPlatform.AppHost/        # .NET Aspire local orchestrator
-│   ├── ClaimsPlatform.Application/    # Application services, DTOs, interfaces
-│   ├── ClaimsPlatform.Domain/         # Entities, value objects, domain events
-│   └── ClaimsPlatform.Infrastructure/ # EF Core, transactional outbox, Kafka publisher
-└── tests/
-    ├── ClaimsPlatform.Domain.Tests/
-    ├── ClaimsPlatform.Application.Tests/
-    └── ClaimsPlatform.Integration.Tests/ # Testcontainers smoke tests
-```
-
-### Project References
-- Api → Application + Infrastructure
-- Application → Domain
-- Infrastructure → Application + Domain
-
-This follows a pragmatic clean/modular layout suitable for a time-boxed assessment.
-
----
-
-## Local Development and Activation
-
-### Prerequisites
-- Docker Desktop running
-- .NET 10 SDK for the Aspire AppHost
-- .NET 8 runtime for the API
-- Node.js 24.15+ (for Angular 22)
-
-### Start the full local stack
-```bash
+```powershell
 .\run-dev.ps1
 ```
 
-Aspire starts PostgreSQL, Kafka, Kafka UI, the .NET 8 API, and the Angular development server. It waits for the database and broker, installs frontend packages through npm, and displays endpoints, status, and logs in its dashboard. Swagger/OpenAPI is available at `/swagger` on the `claims-api` endpoint. The equivalent direct command is:
+Aspire starts PostgreSQL 16, Kafka with Kafka UI, the API, and the Angular development server; it waits for the database and broker and shows endpoints, health, and logs in its dashboard. Swagger is available from the `claims-api` endpoint at `/swagger`, and the OpenAPI document is at `/swagger/v1/swagger.json`.
 
-```bash
-dotnet run --project src/ClaimsPlatform.AppHost
-```
+Stop the AppHost with `Ctrl+C`. Aspire stops its processes and containers; its PostgreSQL data volume is retained. The launcher checks the required .NET, Docker, Node.js, and npm tools before starting.
 
-Stop the AppHost with `Ctrl+C`. Aspire stops its processes and containers; named database volumes are retained.
-
-The API publishes its OpenAPI document at `/swagger/v1/swagger.json`. The frontend client is generated from this contract after the feature routes settle. Swagger documents enums as strings to match the API's JSON serialization.
-
-### Run only the Angular workspace (optional)
-
-For frontend-only work, install dependencies and start Angular in a second terminal:
+For frontend-only work, first start the API and its dependencies, then run in a second terminal:
 
 ```powershell
-cd frontend
+Set-Location frontend
 npm ci
 npm start
 ```
 
-Open `http://localhost:4200`. Without Aspire, the proxy defaults to the API at `http://localhost:5051`; under Aspire it uses the API endpoint supplied by the AppHost. Browser calls remain same-origin and need no separate CORS setup. The development role switcher supplies the API's role stub headers only in development; it is not authentication, and production builds remove those headers.
+Open the frontend endpoint shown by Aspire (normally `http://localhost:4200`). The Angular proxy forwards `/api/**` to the API; when run outside Aspire, its default target is `http://localhost:5051`.
 
-The workspace checks are:
+To regenerate the typed client after API changes, ensure the API is running at the URL configured in `frontend/ng-openapi-gen.json`, then run:
 
 ```powershell
+Set-Location frontend
+npm run api:generate
+```
+
+## Verification
+
+From the repository root:
+
+```powershell
+dotnet build ClaimsPlatform.sln
+dotnet test ClaimsPlatform.sln
+```
+
+`dotnet test` includes Testcontainers integration tests and requires Docker Desktop; those tests create and clean up their own PostgreSQL and Kafka containers.
+
+From `frontend/`:
+
+```powershell
+npm ci
 npm test -- --watch=false
-npm run build
 npm run build -- --configuration production
 ```
 
-Docker Compose remains an infrastructure-only fallback:
-```bash
-docker compose up -d
-```
+The repository uses a readable, stage-by-stage commit history; inspect it with `git log --oneline`.
 
----
+## Assessment boundaries
 
-## Next Steps
-
-All planned Phase 2 feature steps (8–11) are implemented. The next action is owner review and a local walkthrough; keep the assessment demo private and do not deploy it publicly.
-
-### Persistence
-
-EF Core migrations are stored in `src/ClaimsPlatform.Infrastructure/Persistence/Migrations`. The migrations create market-aware claim tables, seed all six markets, and add the transactional outbox. `DatabaseInitializer` applies migrations and creates one fictional sample claim per market. The EF command-line tool is pinned in `.config/dotnet-tools.json` to match EF Core 8.
-
-The database can be updated explicitly with:
-
-```powershell
-dotnet ef database update --project src/ClaimsPlatform.Infrastructure --startup-project src/ClaimsPlatform.Api
-```
-
-Set `ConnectionStrings__claims` for that command when PostgreSQL is not at the design-time default. Normal local activation will run migrations and the idempotent sample seeder through the API under Aspire.
-
-### API requests and development role stub
-
-The API request samples are in `src/ClaimsPlatform.Api/ClaimsPlatform.Api.http`. During Development, provide `X-User-Role`, `X-User-Id`, and `X-Market-Codes`; accepted roles are `Claimant`, `Officer`/`ClaimsOfficer`, and `Manager`. These headers are a development-only stub, not production authentication. All mutating routes require an `Idempotency-Key`. The claimant profile must already exist before submitting a claim.
-
-### Automated integration checks
-
-```bash
-dotnet test tests/ClaimsPlatform.Integration.Tests/ClaimsPlatform.Integration.Tests.csproj
-```
-
-Testcontainers starts temporary PostgreSQL and Kafka instances for the tests and removes them afterward. Tests cover persistence, Kafka publication through the outbox, the API lifecycle, and role/market boundaries. Docker Desktop must be running; no `docker compose up` step is needed.
-
----
-
-## AI Working Journal
-See `AI_WORKING_JOURNAL.md` for the running log of decisions, challenges and overrides.
+The role switcher and seeded records are for a local fictional demo only. Do not use real claimant data, proprietary insurer material, or third-party branding assets. Do not publicly host or deploy this application.

@@ -398,3 +398,22 @@ Owner review of solution layout + docker-compose.yml before we proceed to Domain
 **Validation:** API build succeeded with 0 warnings and 0 errors. The targeted Testcontainers API lifecycle test passed, including string-enum OpenAPI schema assertions. Angular tests passed (13 tests total) and the production build succeeded with no budget warnings.
 
 **Status:** Phase 2 Step 11 implementation and validation completed at 17:56 +08. Steps 9–11 are complete and ready for owner review.
+
+## Entry 018 – 2026-12-04 18:14 +08 | Phase 3 Step 12 – Final Handover
+
+**What was asked of the AI:** Complete the final polish with a usable README, a concise demo walkthrough, an accurate AI journal, and a readable step-by-step Git history. Preserve the local-only assessment constraints and fictional data.
+
+**What was updated:**
+- Reworked the root README into a handover covering delivered scope, architecture decisions, local startup, OpenAPI client generation, verification commands, and known limitations.
+- Added `DEMO_CHECKLIST.md` with the claimant-to-officer-to-manager walkthrough, including the shared development request-context adjustment needed for officer actions.
+- Updated `ARCHITECTURE.md` to reflect the delivered three-role frontend, Aspire-hosted Angular service, generated OpenAPI client, and verified implementation status.
+- Added an as-built note to `SCOPE_AND_ARCHITECTURE.md` and aligned its initial plan with Aspire and the manager view, while retaining the plan as historical context rather than rewriting the original rationale.
+
+**Trade-offs and boundaries:**
+- Aspire is the one-command local activation path; Docker Compose remains an optional fallback. Testcontainers provides disposable integration dependencies but still requires Docker Desktop.
+- The handover explicitly calls out the development-only role/market stub, logical rather than database-enforced market isolation, at-least-once outbox delivery, and the absence of public hosting and production identity.
+- Phase 1 is split into logical stage commits; Phase 2 remains one commit per step. The public remote is the submission target, and the final publication step is performed at the end of the session.
+
+**Validation:** Documentation reviewed for consistency; `git diff --check` reported no whitespace errors for the current documentation changes. No application tests were rerun because this step changes documentation only.
+
+**Status:** Phase 3 Step 12 documentation is prepared for its own commit. The public repository is ready for the final publication step; the assessment remains local-only.

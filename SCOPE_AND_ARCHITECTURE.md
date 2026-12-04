@@ -3,9 +3,11 @@
 **Locked decisions (Owner):**  
 Backend = C# / .NET 8 | DB = PostgreSQL | Messaging = Real Kafka | Frontend = Full Angular | Style = Single service + well-defined domain events
 
+**As-built handover:** Phase 1 and Phase 2 Steps 8–11 are implemented. Aspire is the default local orchestrator, Testcontainers supplies disposable integration dependencies, and the Angular API client is generated from OpenAPI. Docker Compose remains a fallback. See [README.md](README.md) and [ARCHITECTURE.md](ARCHITECTURE.md) for the final design and limitations.
+
 ---
 
-## 1. Prioritised Scope (What we will build)
+## 1. Prioritised Scope (Initial Plan)
 
 ### Must-have (Phase 1 – Backend focus)
 - Claim lifecycle: Create → Under Review → Additional Info Requested → Assessed → Settled / Rejected
@@ -16,13 +18,14 @@ Backend = C# / .NET 8 | DB = PostgreSQL | Messaging = Real Kafka | Frontend = Fu
 - Basic claims officer workload view (list of claims assigned / unassigned, status counts)
 - Simple outstanding liability exposure endpoint (sum of reserves / estimated amounts on open claims)
 - Seed data for demo
-- Docker Compose for local PostgreSQL + Kafka + (optional) Kafka UI
+- Aspire for local PostgreSQL + Kafka + Kafka UI; Docker Compose remains an optional fallback
 - Health checks and basic observability
 
 ### Should-have (if time after solid backend)
-- Full Angular application with two role experiences:
+- Full Angular application with three role experiences:
   - Claimant: Submit claim, track status, respond to information requests
   - Claims Officer: Worklist, claim detail, status progression, request info, view team workload summary
+  - Manager: Cross-market workload and liability exposure by currency
 - Role switcher / simple auth stub (no real identity provider)
 - Clean Angular architecture (feature modules, services, interceptors)
 
@@ -77,8 +80,8 @@ Submitted
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │                     Angular Frontend                        │
-│  (Claimant Portal + Claims Officer Workbench)               │
-│  Feature modules | Shared services | Role context           │
+│  (Claimant Portal + Officer Workbench + Manager View)        │
+│  Standalone routes | Shared services | Role context          │
 └───────────────────────────┬─────────────────────────────────┘
                             │ REST (HTTP)
 ┌───────────────────────────▼─────────────────────────────────┐

@@ -16,7 +16,7 @@ The current process is fragmented (phone/email + shared inboxes + spreadsheets).
 - Claimants can report, track, respond to information requests, and receive decisions.
 - Claims officers can pick up work, assess, progress to settlement/rejection, and see team workload.
 - Managers have real-time visibility of outstanding claims and liability exposure.
-- One Angular application serves both user types.
+- One Angular application serves claimant, claims officer, and manager workspaces.
 - The platform must be ready to operate across six distinct markets without becoming six separate systems.
 
 ---
@@ -249,13 +249,12 @@ The outbox guarantees eventual retry but not exactly-once delivery. Consumers mu
 
 Single Angular application with:
 
-- **Role context service** (reads the stub headers or a simple login switcher)
-- Feature modules:
-  - `ClaimantModule` – submit + track + respond
-  - `OfficerModule` – worklist + claim detail + actions
-  - `ManagerModule` – liability + cross-market summary (can be thin)
-- Shared module for claim status badges, market selector, etc.
-- Strict typing against the backend OpenAPI contract (generated or hand-maintained).
+- **Development role context** that sends preview headers to the API; this is not authentication.
+- Lazy standalone feature routes:
+  - Claimant – submit, track, and respond
+  - Officer – market-scoped worklist, claim detail, and lifecycle actions
+  - Manager – liability exposure by market/currency and cross-market workload summary
+- A typed client generated from the backend OpenAPI contract. The API facade validates optional generated response fields before returning feature models.
 
 ---
 
@@ -264,15 +263,15 @@ Single Angular application with:
 ```
 dotnet run --project src/ClaimsPlatform.AppHost
                               → PostgreSQL + Kafka + Kafka UI + .NET API
+                              → Angular development server
                               → Aspire dashboard with status, logs, and endpoints
-Angular dev server            → added when the frontend is scaffolded
 ```
 
 Aspire AppHost is the default local orchestrator. It waits for PostgreSQL and Kafka readiness and injects their connection strings into the API project. Swagger/OpenAPI is the frontend contract. Docker Compose remains an infrastructure-only fallback.
 
 Testcontainers provides disposable PostgreSQL and Kafka instances for integration checks, independent of the persistent local-development resources started by Aspire.
 
-The current implementation builds and passes its Domain/Application unit tests. The six Testcontainers integration tests also passed in the current environment, including PostgreSQL migrations, the API claim lifecycle, market-boundary checks, and Kafka events delivered through the outbox. The Aspire launcher itself was not rerun as part of the outbox follow-up.
+The one-command Aspire stack and API proxy were verified when the Angular frontend was registered with the AppHost. All six Testcontainers integration tests passed in the previous full run. During Step 11, the targeted API lifecycle test passed with OpenAPI enum-schema assertions; the Angular suite passed 13 tests and its production build succeeded. Full Aspire startup was not rerun during Step 11.
 
 ---
 
@@ -286,10 +285,10 @@ The current implementation builds and passes its Domain/Application unit tests. 
 | Liability exposure                       | `/api/liability-exposure` (multi-market)                 |
 | Six markets                              | MarketCode first-class, seeded, enforced                 |
 | REST + Kafka                             | Clear split: sync user actions vs async domain events    |
-| Single Angular app                       | Role-aware SPA                                           |
+| Single Angular app                       | Claimant, officer, and manager workspaces                |
 | Explainable decisions                    | This document + AI Working Journal                       |
 | Working locally                          | Aspire AppHost starts API + dependencies in one command |
-| Meaningful git history                   | Atomic commits at each phase                             |
+| Meaningful git history                   | Separate commits for completed phase steps               |
 
 ---
 
