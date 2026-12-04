@@ -122,18 +122,20 @@ Submitted
 
 ---
 
-## 4. Local Development Stack (Docker Compose)
-- PostgreSQL 16
-- Kafka (KRaft mode preferred for simplicity) + Kafka UI
-- .NET 8 API
-- Angular dev server
-- One-command `docker compose up` for infrastructure
+## 4. Local Development Stack (.NET Aspire)
+- Aspire AppHost orchestrates PostgreSQL 16, Kafka, Kafka UI, and the .NET 8 API.
+- Aspire 13.6.5 targets .NET 10; the API itself remains on .NET 8.
+- Run `.\run-dev.ps1` on Windows or `dotnet run --project src/ClaimsPlatform.AppHost` directly.
+- Aspire waits for infrastructure readiness and injects connection details into the API.
+- Testcontainers starts disposable PostgreSQL and Kafka dependencies for integration tests.
+- Docker Desktop must be running; developers do not manually start Compose services.
 
 ---
 
 ## 5. Success Criteria for “Done”
-- `docker compose up` brings up Postgres + Kafka
-- `dotnet run` starts the API and applies migrations + seed data
+- `.\run-dev.ps1` starts the API and local dependencies through Aspire
+- Aspire dashboard shows service health, logs, and API endpoint
+- `dotnet test tests/ClaimsPlatform.Integration.Tests` starts disposable database and Kafka containers
 - Key REST endpoints work and publish the expected Kafka events
 - Angular app can create a claim as claimant and progress it as officer
 - AI Working Journal + README explain every major decision
