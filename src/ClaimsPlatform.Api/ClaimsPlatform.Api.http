@@ -1,6 +1,134 @@
-@ClaimsPlatform.Api_HostAddress = http://localhost:5051
+@baseUrl = http://localhost:5051
+@marketCode = TH
+@claimantId = REPLACE_WITH_SEEDED_CLAIMANT_GUID
+@claimId = REPLACE_WITH_CREATED_CLAIM_GUID
+@informationRequestId = REPLACE_WITH_INFORMATION_REQUEST_GUID
+@officerId = officer-th-01
 
-GET {{ClaimsPlatform.Api_HostAddress}}/weatherforecast/
+### Liveness
+GET {{baseUrl}}/health/live
 Accept: application/json
 
-###
+### Readiness (PostgreSQL and Kafka)
+GET {{baseUrl}}/health/ready
+Accept: application/json
+
+### OpenAPI / Swagger UI
+GET {{baseUrl}}/swagger/v1/swagger.json
+Accept: application/json
+
+### Submit a claim (replace claimantId with a seeded claimant profile GUID)
+POST {{baseUrl}}/api/claims
+Content-Type: application/json
+X-User-Role: Claimant
+X-User-Id: {{claimantId}}
+X-Market-Codes: {{marketCode}}
+Idempotency-Key: submit-th-demo-001
+
+{
+  "marketCode": "{{marketCode}}",
+  "type": "Motor",
+  "claimantId": "{{claimantId}}",
+  "incidentDate": "2026-11-20T00:00:00+07:00",
+  "description": "Low-speed collision at an intersection.",
+  "estimatedLiability": 5000
+}
+
+### Track a claim (claimant must own it, or use an officer/manager role)
+GET {{baseUrl}}/api/claims/{{claimId}}?marketCode={{marketCode}}
+Accept: application/json
+X-User-Role: Claimant
+X-User-Id: {{claimantId}}
+X-Market-Codes: {{marketCode}}
+
+### Assign a claim to the current officer (also starts review)
+POST {{baseUrl}}/api/claims/{{claimId}}/assign?marketCode={{marketCode}}
+X-User-Role: ClaimsOfficer
+X-User-Id: {{officerId}}
+X-Market-Codes: {{marketCode}}
+Idempotency-Key: assign-th-demo-001
+
+### Progress status (UnderReview only; other transitions use dedicated actions)
+POST {{baseUrl}}/api/claims/{{claimId}}/status?marketCode={{marketCode}}
+Content-Type: application/json
+X-User-Role: ClaimsOfficer
+X-User-Id: {{officerId}}
+X-Market-Codes: {{marketCode}}
+Idempotency-Key: status-th-demo-001
+
+{
+  "status": "UnderReview"
+}
+
+### Request more information
+POST {{baseUrl}}/api/claims/{{claimId}}/information-requests?marketCode={{marketCode}}
+Content-Type: application/json
+X-User-Role: ClaimsOfficer
+X-User-Id: {{officerId}}
+X-Market-Codes: {{marketCode}}
+Idempotency-Key: info-request-th-demo-001
+
+{
+  "question": "Please attach the other vehicle's registration details."
+}
+
+### Respond to an information request
+POST {{baseUrl}}/api/claims/{{claimId}}/information-responses?marketCode={{marketCode}}
+Content-Type: application/json
+X-User-Role: Claimant
+X-User-Id: {{claimantId}}
+X-Market-Codes: {{marketCode}}
+Idempotency-Key: info-response-th-demo-001
+
+{
+  "informationRequestId": "{{informationRequestId}}",
+  "response": "The registration details are attached to my claim."
+}
+
+### Get a paginated officer worklist
+GET {{baseUrl}}/api/workload?marketCode={{marketCode}}&page=1&pageSize=20
+Accept: application/json
+X-User-Role: ClaimsOfficer
+X-User-Id: {{officerId}}
+X-Market-Codes: {{marketCode}}
+
+### Assess a claim
+POST {{baseUrl}}/api/claims/{{claimId}}/assess?marketCode={{marketCode}}
+Content-Type: application/json
+X-User-Role: ClaimsOfficer
+X-User-Id: {{officerId}}
+X-Market-Codes: {{marketCode}}
+Idempotency-Key: assess-th-demo-001
+
+{
+  "notes": "Evidence supports a partial repair settlement.",
+  "recommendedAmount": 3200
+}
+
+### Settle an assessed claim
+POST {{baseUrl}}/api/claims/{{claimId}}/decide?marketCode={{marketCode}}
+Content-Type: application/json
+X-User-Role: ClaimsOfficer
+X-User-Id: {{officerId}}
+X-Market-Codes: {{marketCode}}
+Idempotency-Key: decide-th-demo-001
+
+{
+  "outcome": "Settled",
+  "amount": 3200,
+  "reason": "Repair estimate approved."
+}
+
+### Manager: liability exposure (comma-separated authorized markets)
+GET {{baseUrl}}/api/liability-exposure?marketCodes=TH,SG
+Accept: application/json
+X-User-Role: Manager
+X-User-Id: regional-manager-01
+X-Market-Codes: TH,SG
+
+### Manager: workload summary
+GET {{baseUrl}}/api/workload/summary?marketCodes=TH,SG
+Accept: application/json
+X-User-Role: Manager
+X-User-Id: regional-manager-01
+X-Market-Codes: TH,SG
