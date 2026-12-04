@@ -9,8 +9,8 @@
 
 ## 1. Business Context Recap
 
-APAC processes **motor and property claims across six markets**.  
-Current state is fragmented (phone/email + shared inboxes + spreadsheets).  
+The assessment scenario covers **motor and property claims across six APAC markets**.  
+The current process is fragmented (phone/email + shared inboxes + spreadsheets).  
 
 **Target state:**
 - Claimants can report, track, respond to information requests, and receive decisions.
@@ -46,7 +46,7 @@ Current state is fragmented (phone/email + shared inboxes + spreadsheets).
 │  │  • Kafka Producer (domain events)                                   │  │
 │  │  • Serilog + Correlation ID                                         │  │
 │  │  • Health Checks (DB + Kafka)                                       │  │
-│  │  • Outbox table (documented, light implementation)                  │  │
+│  │  • Transactional outbox + retrying Kafka dispatcher                 │  │
 │  └─────────────────────────────────────────────────────────────────────┘  │
 └────────────────────────────────────────────────────────────────────────────┘
           │                                           │
@@ -133,7 +133,7 @@ Every `Claim` is **owned by exactly one Market**.
 - InformationRequest (1–* per Claim)
 - Assessment
 - Decision (0–1 per Claim)
-- DomainEventRecord (lightweight outbox support)
+- OutboxMessage (persisted integration-event delivery record)
 
 ### 4.2 Claim Status Lifecycle (State Machine)
 
@@ -159,6 +159,7 @@ Invalid transitions throw a domain exception (translated to ProblemDetails).
 | Event                        | When                          | Key Payload                     |
 |-----------------------------|-------------------------------|---------------------------------|
 | `claim.created`             | New claim submitted           | ClaimId, MarketCode, Type, EstimatedLiability |
+| `claim.assigned`            | Officer assigned or reassigned | ClaimId, MarketCode, PreviousOfficerId, OfficerId |
 | `claim.status.changed`      | Any valid status transition   | ClaimId, FromStatus, ToStatus, MarketCode |
 | `info.requested`            | Officer requests more info    | ClaimId, RequestId, Question    |
 | `info.provided`             | Claimant responds             | ClaimId, RequestId              |
@@ -187,41 +188,60 @@ All endpoints are market-aware and protected by the role stub.
 - `POST   /api/claims/{id}/assess`        → Record assessment
 - `POST   /api/claims/{id}/decide`        → Settle or Reject
 
+`POST /api/claims/{id}/status` starts review by assigning the current officer; other transitions must use their dedicated action routes so domain invariants cannot be skipped. Claim submission requires an existing claimant profile.
+
 ### Manager / Cross-market
 - `GET    /api/liability-exposure`        → Outstanding liability (filterable by market(s))
 - `GET    /api/workload/summary`          → Counts by status & market
 
 ### Cross-cutting
-- `GET    /health` / `/health/ready`
-- Idempotency via `Idempotency-Key` header on all mutating endpoints
+- `GET    /health/live` / `/health/ready`
+- Required `Idempotency-Key` header on all mutating endpoints
 - Correlation ID via `X-Correlation-Id` (generated if missing)
 
 ---
 
 ## 6. Quality Package Implementation Notes
 
+### Persistence
+- EF Core 8 maps claims, claimants, information requests, assessments, decisions, market metadata, and idempotency responses to PostgreSQL.
+- Claims are indexed by market/status/report time and market/officer/status; the market/reference pair is unique.
+- PostgreSQL `xmin` is used as the claim concurrency token.
+- The initial migration seeds all six market records. A repeatable initializer adds one demo claim and claimant per market.
+- Repository read paths use no-tracking queries and bounded pagination. Idempotency inserts rely on a unique database key and replace expired entries.
+
+### Messaging and cross-cutting behavior
+- Domain events are serialized into outbox rows in the same EF Core `SaveChanges` transaction as their claim changes. A background dispatcher publishes pending rows to the corresponding Kafka topics, keyed by ClaimId.
+- The dispatcher uses a database lease to avoid concurrent workers claiming the same row, retries failed deliveries with capped exponential backoff, and records the last error. Kafka producer idempotence and acknowledgements are enabled.
+- Delivery is at-least-once: a process failure after Kafka accepts an event but before PostgreSQL records it as published can cause a duplicate. Consumers should deduplicate using the stable `event-id` header.
+- Serilog writes structured request logs to the console, and `X-Correlation-Id` is validated/generated and returned in the response.
+- `/health/live` checks only process liveness. `/health/ready` checks PostgreSQL and Kafka dependencies.
+- Known domain and validation failures return ProblemDetails; unexpected exceptions remain handled by the framework exception middleware.
+
 ### Security
-- **Role stub**: `X-User-Role` + `X-User-Id` + `X-Market-Codes` headers (development only).  
+- **Role stub**: `X-User-Role` + `X-User-Id` + `X-Market-Codes` headers (development only; production rejects these stub routes).  
   In a real system this would be replaced by JWT from an identity provider.
 - **FluentValidation** on every command DTO.
+- Application contracts cover claim submission, officer actions, claimant responses, workload queries, and manager liability/workload queries. Pagination is capped at 100; market codes are validated against the six supported markets.
 - **No secrets in source** – connection strings and Kafka bootstrap servers come from environment / user secrets / Docker Compose.
+- API integration coverage checks that claimants and officers cannot cross market boundaries and that managers cannot query markets outside their assigned set.
 
 ### Speed
 - `AsNoTracking()` on all pure read queries.
-- Explicit Npgsql connection pooling settings.
-- Kafka publish is **awaited** for critical events (status change, decision) and fire-and-forget only for non-critical ones (documented decision).
-- All list endpoints are paginated (`page`, `pageSize`, max 100).
+- User requests wait for the database transaction, not Kafka delivery; the outbox dispatcher publishes asynchronously.
+- Claim worklist responses are paginated (`page`, `pageSize`, max 100); manager summaries are bounded by the six supported markets.
 
 ### Robustness
-- Idempotency keys stored for a short window (prevents duplicate claims on retry).
+- Idempotency reservations and results are stored for 24 hours to prevent duplicate operations on retry.
+- `IIdempotencyStore` exposes lookup, atomic insert, completion, and removal semantics; entries retain a request hash and response so retries can be distinguished from key reuse with a different payload.
 - Serilog structured logging + correlation ID enrichment.
 - Health checks for PostgreSQL and Kafka.
 - Global exception handler returns RFC 7807 ProblemDetails.
 - EF Core transactions around multi-step status changes.
 - Kafka producer configured with retries and delivery timeout.
 
-**Known limitation (documented):**  
-We do not implement a full transactional outbox in this time box. Domain events are published after the database commit. Under extreme failure this can cause a missed event. The dual-write risk is acknowledged in the journal and README; a proper outbox is the obvious next evolution.
+**Known limitations:**  
+The outbox guarantees eventual retry but not exactly-once delivery. Consumers must deduplicate by `event-id`; a dead-letter workflow and operational outbox-lag metrics are not included in this assessment scope.
 
 ---
 
@@ -242,12 +262,17 @@ Single Angular application with:
 ## 8. Deployment / Local Run Topology
 
 ```
-docker compose up -d          → Postgres + Kafka + Kafka UI
-dotnet run --project src/ClaimsPlatform.Api
-ng serve                      → Angular (later)
+dotnet run --project src/ClaimsPlatform.AppHost
+                              → PostgreSQL + Kafka + Kafka UI + .NET API
+                              → Aspire dashboard with status, logs, and endpoints
+Angular dev server            → added when the frontend is scaffolded
 ```
 
-All six markets are seeded with sample data so the multi-market behaviour is immediately demonstrable.
+Aspire AppHost is the default local orchestrator. It waits for PostgreSQL and Kafka readiness and injects their connection strings into the API project. Swagger/OpenAPI is the frontend contract. Docker Compose remains an infrastructure-only fallback.
+
+Testcontainers provides disposable PostgreSQL and Kafka instances for integration checks, independent of the persistent local-development resources started by Aspire.
+
+The current implementation builds and passes its Domain/Application unit tests. The six Testcontainers integration tests also passed in the current environment, including PostgreSQL migrations, the API claim lifecycle, market-boundary checks, and Kafka events delivered through the outbox. The Aspire launcher itself was not rerun as part of the outbox follow-up.
 
 ---
 
@@ -263,7 +288,7 @@ All six markets are seeded with sample data so the multi-market behaviour is imm
 | REST + Kafka                             | Clear split: sync user actions vs async domain events    |
 | Single Angular app                       | Role-aware SPA                                           |
 | Explainable decisions                    | This document + AI Working Journal                       |
-| Working locally                          | Docker Compose + dotnet run                              |
+| Working locally                          | Aspire AppHost starts API + dependencies in one command |
 | Meaningful git history                   | Atomic commits at each phase                             |
 
 ---
@@ -272,12 +297,16 @@ All six markets are seeded with sample data so the multi-market behaviour is imm
 
 If this were production:
 1. Replace role stub with real JWT / OIDC.
-2. Introduce transactional outbox + Kafka Connect or a dedicated publisher.
+2. Add dead-letter handling, outbox backlog/lag metrics, and consumer-side deduplication.
 3. Consider schema-per-market or Citus-style sharding if a single market becomes very large.
 4. Add read models / projections for complex manager dashboards.
 5. Extract Notification and Finance services that subscribe to the domain events.
 
 The current design deliberately makes these steps incremental rather than requiring a rewrite.
+
+## Assessment Use Restrictions
+
+Use fictional claim/person data only. Do not include proprietary insurer information or branding assets, and do not publicly host the application. Keep the assessment demo local/private.
 
 ---
 
