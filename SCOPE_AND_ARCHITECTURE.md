@@ -1,0 +1,144 @@
+# Scope & Architecture – APAC Claims Platform
+
+**Locked decisions (Owner):**  
+Backend = C# / .NET 8 | DB = PostgreSQL | Messaging = Real Kafka | Frontend = Full Angular | Style = Single service + well-defined domain events
+
+---
+
+## 1. Prioritised Scope (What we will build)
+
+### Must-have (Phase 1 – Backend focus)
+- Claim lifecycle: Create → Under Review → Additional Info Requested → Assessed → Settled / Rejected
+- Core domain entities and relationships
+- REST API for synchronous operations (create claim, get claim, update status, request info, submit additional info, assign/view workload)
+- Domain events published to Kafka for key state transitions
+- PostgreSQL persistence with clean schema + EF Core
+- Basic claims officer workload view (list of claims assigned / unassigned, status counts)
+- Simple outstanding liability exposure endpoint (sum of reserves / estimated amounts on open claims)
+- Seed data for demo
+- Docker Compose for local PostgreSQL + Kafka + (optional) Kafka UI
+- Health checks and basic observability
+
+### Should-have (if time after solid backend)
+- Full Angular application with two role experiences:
+  - Claimant: Submit claim, track status, respond to information requests
+  - Claims Officer: Worklist, claim detail, status progression, request info, view team workload summary
+- Role switcher / simple auth stub (no real identity provider)
+- Clean Angular architecture (feature modules, services, interceptors)
+
+### Explicitly out of scope (and why)
+- Real authentication / SSO / multi-tenancy across 6 markets
+- Complex rules engine or automated liability calculation
+- Document / photo upload storage
+- Full audit trail UI
+- Notifications (email/SMS)
+- Advanced analytics or dashboards beyond basic workload + liability
+- Multiple backend services / true microservices
+- Production-grade security hardening, rate limiting, etc.
+- Public hosting or any third-party branding
+
+**Rationale for prioritisation:**  
+The assessment explicitly values a strong backend over a rushed full-stack attempt. Domain modelling, clear API contracts, and correct use of REST vs Kafka are higher signal than polished UI. We will still deliver a usable Angular surface if Phase 1 finishes with buffer.
+
+---
+
+## 2. Core Domain Model (Initial)
+
+### Entities
+- **Claim** – aggregate root  
+  - Id, ReferenceNumber, Status, Type (Motor/Property), Description, IncidentDate, ReportedAt, EstimatedLiability, ReserveAmount, AssignedTo (officer id/name), CreatedBy (claimant)
+- **Claimant** – simple profile linked to claims
+- **Incident** – details of what happened (can be owned by Claim or separate)
+- **Assessment** – notes, recommended outcome, assessed amount
+- **InformationRequest** – question from officer, response from claimant, status
+- **Decision** – final outcome (Settled / Rejected), amount, reason, decidedAt
+- **ClaimEvent** (or domain event records) – for audit / replay if needed
+
+### Status Lifecycle (state machine)
+```
+Submitted
+  → UnderReview
+    → InformationRequested  ↔  (claimant responds → back to UnderReview)
+    → Assessed
+      → Settled
+      → Rejected
+```
+
+### Key Relationships
+- Claim 1—* InformationRequest
+- Claim 1—1 Decision (at end of life)
+- Claim *—1 Claimant
+- Claim *—0..1 ClaimsOfficer (assignment)
+
+---
+
+## 3. High-Level Architecture
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                     Angular Frontend                        │
+│  (Claimant Portal + Claims Officer Workbench)               │
+│  Feature modules | Shared services | Role context           │
+└───────────────────────────┬─────────────────────────────────┘
+                            │ REST (HTTP)
+┌───────────────────────────▼─────────────────────────────────┐
+│                  .NET 8 Single Service                      │
+│  ┌─────────────┐  ┌──────────────┐  ┌──────────────────┐   │
+│  │ API Layer   │  │ Application  │  │ Domain Layer     │   │
+│  │ (Minimal    │  │ Services     │  │ (Entities,       │   │
+│  │  APIs /     │  │ + Domain     │  │  Events,         │   │
+│  │  Controllers)│  │ Event       │  │  Value Objects)  │   │
+│  └─────────────┘  │ Publishers)  │  └──────────────────┘   │
+│                   └──────┬───────┘                          │
+│  ┌───────────────────────▼──────────────────────────────┐  │
+│  │ Infrastructure                                       │  │
+│  │  EF Core → PostgreSQL                                │  │
+│  │  Kafka Producer (domain events)                      │  │
+│  │  (Optional Kafka Consumer for internal projections)  │  │
+│  └──────────────────────────────────────────────────────┘  │
+└─────────────────────────────────────────────────────────────┘
+          │                                    │
+          ▼                                    ▼
+   PostgreSQL                           Kafka Cluster
+   (claims, claimants,                  (topics:
+    assessments,                         claim.created
+    info requests…)                      claim.status.changed
+                                         info.requested
+                                         claim.decided)
+```
+
+### Communication Decisions
+- **Synchronous (REST):** Anything the user is waiting for right now  
+  (create claim, fetch claim details, submit additional info, change status, get workload)
+- **Asynchronous (Kafka domain events):** State transitions and side-effect triggers  
+  (claim created, status changed, information requested, final decision made).  
+  These events allow future projections, notifications, analytics, or other services without coupling.
+
+### Why single service + domain events?
+- Maximises delivery in 2–5 hours
+- Still demonstrates event-driven design and Kafka usage
+- Clear internal boundaries (Domain / Application / Infrastructure / API)
+- Easy to extract services later if needed
+
+---
+
+## 4. Local Development Stack (Docker Compose)
+- PostgreSQL 16
+- Kafka (KRaft mode preferred for simplicity) + Kafka UI
+- .NET 8 API
+- Angular dev server
+- One-command `docker compose up` for infrastructure
+
+---
+
+## 5. Success Criteria for “Done”
+- `docker compose up` brings up Postgres + Kafka
+- `dotnet run` starts the API and applies migrations + seed data
+- Key REST endpoints work and publish the expected Kafka events
+- Angular app can create a claim as claimant and progress it as officer
+- AI Working Journal + README explain every major decision
+- Meaningful git history
+
+---
+
+*This document will be updated as decisions evolve. All changes logged in AI_WORKING_JOURNAL.md.*
