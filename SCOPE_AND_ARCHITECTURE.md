@@ -141,4 +141,6 @@ Submitted
 
 ---
 
-*This document will be updated as decisions evolve. All changes logged in AI_WORKING_JOURNAL.md.*
+***See ARCHITECTURE.md for the binding detailed design (multi-market, domain model, events, API surface, quality package).**
+
+This document will be updated as decisions evolve. All changes logged in AI_WORKING_JOURNAL.md.*
