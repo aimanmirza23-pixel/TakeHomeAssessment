@@ -1,10 +1,10 @@
 import { Component, inject } from '@angular/core';
 import { APP_ENVIRONMENT } from './core/app-environment';
 import { MARKET_CODES, MarketCode, RoleContextService, USER_ROLES } from './core/role-context.service';
-import { RouterLink, RouterOutlet } from '@angular/router';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 @Component({
-  imports: [RouterLink, RouterOutlet],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',

@@ -47,6 +47,7 @@ builder.Services.AddScoped<IValidator, AssessClaimCommandValidator>();
 builder.Services.AddScoped<IValidator, SettleClaimCommandValidator>();
 builder.Services.AddScoped<IValidator, RejectClaimCommandValidator>();
 builder.Services.AddScoped<IValidator, GetClaimQueryValidator>();
+builder.Services.AddScoped<IValidator, ClaimantClaimsQueryValidator>();
 builder.Services.AddScoped<IValidator, ClaimWorkloadQueryValidator>();
 builder.Services.AddScoped<IValidator, LiabilityExposureQueryValidator>();
 builder.Services.AddScoped<IValidator, WorkloadSummaryQueryValidator>();
@@ -67,6 +68,7 @@ if (app.Environment.IsDevelopment())
 
     app.UseSwagger();
     app.UseSwaggerUI();
+    app.MapDemoEndpoints();
 }
 
 app.MapGet("/health/live", () => TypedResults.Ok(new LivenessResponse("Healthy")))

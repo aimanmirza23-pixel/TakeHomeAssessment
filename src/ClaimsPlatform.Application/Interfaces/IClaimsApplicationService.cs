@@ -16,6 +16,13 @@ public interface IClaimsApplicationService
         GetClaimQuery query,
         CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<DemoClaimantProfileDto>> GetSeededClaimantsAsync(
+        CancellationToken cancellationToken);
+
+    Task<PagedResult<ClaimSummaryDto>> GetClaimantClaimsAsync(
+        ClaimantClaimsQuery query,
+        CancellationToken cancellationToken);
+
     Task<ClaimDetailsDto> AssignClaimAsync(
         AssignClaimCommand command,
         string idempotencyKey,

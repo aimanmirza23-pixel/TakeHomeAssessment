@@ -11,7 +11,14 @@ public interface IClaimRepository
 
     Task<ClaimDetailsDto?> GetDetailsAsync(GetClaimQuery query, CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<DemoClaimantProfileDto>> GetSeededClaimantsAsync(
+        CancellationToken cancellationToken);
+
     Task AddAsync(Claim claim, CancellationToken cancellationToken);
+
+    Task<PagedResult<ClaimSummaryDto>> GetClaimantClaimsAsync(
+        ClaimantClaimsQuery query,
+        CancellationToken cancellationToken);
 
     Task<PagedResult<ClaimSummaryDto>> GetWorkloadAsync(
         ClaimWorkloadQuery query,

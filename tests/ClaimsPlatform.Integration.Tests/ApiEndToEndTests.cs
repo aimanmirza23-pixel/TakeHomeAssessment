@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Net;
 using System.Net.Http.Json;
+using ClaimsPlatform.Application.Common;
 using ClaimsPlatform.Application.DTOs;
 using ClaimsPlatform.Domain.Enums;
 using ClaimsPlatform.Infrastructure.Persistence;
@@ -46,10 +47,41 @@ public sealed class ApiEndToEndTests(LocalInfrastructureFixture fixture)
         using var factory = new ClaimsApiFactory(postgresConnectionString, fixture.Kafka);
         using var client = factory.CreateClient();
         await using var dbContext = CreateDbContext(postgresConnectionString);
-        var claimantId = await dbContext.Claimants
-            .Where(claimant => claimant.PreferredMarketCode == "TH")
-            .Select(claimant => claimant.Id)
-            .SingleAsync();
+        using var demoProfilesResponse = await client.GetAsync("/api/demo/claimants");
+        Assert.Equal(HttpStatusCode.OK, demoProfilesResponse.StatusCode);
+        var demoProfiles = await demoProfilesResponse.Content
+            .ReadFromJsonAsync<List<DemoClaimantProfileDto>>(JsonOptions);
+        Assert.NotNull(demoProfiles);
+        Assert.Equal(6, demoProfiles.Count);
+        var thaiProfile = Assert.Single(demoProfiles, profile => profile.MarketCode == "TH");
+        var claimantId = thaiProfile.ClaimantId;
+
+        using var claimantClaimsResponse = await SendAsync(
+            client,
+            HttpMethod.Get,
+            "/api/claims?marketCode=TH&page=1&pageSize=10",
+            null,
+            "Claimant",
+            claimantId.ToString(),
+            "TH",
+            null);
+        Assert.Equal(HttpStatusCode.OK, claimantClaimsResponse.StatusCode);
+        var claimantClaims = await claimantClaimsResponse.Content
+            .ReadFromJsonAsync<PagedResult<ClaimSummaryDto>>(JsonOptions);
+        Assert.NotNull(claimantClaims);
+        Assert.True(claimantClaims.TotalCount > 0);
+
+        using var crossMarketClaimantClaimsResponse = await SendAsync(
+            client,
+            HttpMethod.Get,
+            "/api/claims?marketCode=SG&page=1&pageSize=10",
+            null,
+            "Claimant",
+            claimantId.ToString(),
+            "TH",
+            null);
+        Assert.Equal(HttpStatusCode.Forbidden, crossMarketClaimantClaimsResponse.StatusCode);
+
         var claimRequest = new
         {
             marketCode = "TH",

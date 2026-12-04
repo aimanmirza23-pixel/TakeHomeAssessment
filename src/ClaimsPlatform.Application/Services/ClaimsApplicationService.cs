@@ -61,6 +61,18 @@ public sealed class ClaimsApplicationService(
         return await claimRepository.GetDetailsAsync(query, cancellationToken);
     }
 
+    public Task<IReadOnlyList<DemoClaimantProfileDto>> GetSeededClaimantsAsync(
+        CancellationToken cancellationToken) =>
+        claimRepository.GetSeededClaimantsAsync(cancellationToken);
+
+    public async Task<PagedResult<ClaimSummaryDto>> GetClaimantClaimsAsync(
+        ClaimantClaimsQuery query,
+        CancellationToken cancellationToken)
+    {
+        await ValidateAsync(query, cancellationToken);
+        return await claimRepository.GetClaimantClaimsAsync(query, cancellationToken);
+    }
+
     public Task<ClaimDetailsDto> AssignClaimAsync(
         AssignClaimCommand command,
         string idempotencyKey,

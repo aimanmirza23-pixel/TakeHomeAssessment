@@ -1,5 +1,6 @@
 using ClaimsPlatform.Api.Contracts;
 using ClaimsPlatform.Api.Middleware;
+using ClaimsPlatform.Application.Common;
 using ClaimsPlatform.Application.Commands;
 using ClaimsPlatform.Application.DTOs;
 using ClaimsPlatform.Application.Interfaces;
@@ -17,6 +18,13 @@ public static class ClaimEndpoints
     {
         var claims = endpoints.MapGroup("/api/claims")
             .WithTags("Claims");
+
+        claims.MapGet("/", GetClaimantClaimsAsync)
+            .AddEndpointFilter(new RoleAuthorizationFilter(environment, "Claimant"))
+            .WithName("GetClaimantClaims")
+            .WithSummary("Returns the authenticated claimant's claims in one market.")
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden);
 
         claims.MapPost("/", SubmitClaimAsync)
             .AddEndpointFilter(new RoleAuthorizationFilter(environment, "Claimant"))
@@ -96,6 +104,32 @@ public static class ClaimEndpoints
             .ProducesProblem(StatusCodes.Status409Conflict);
 
         return claims;
+    }
+
+    private static async Task<Results<Ok<PagedResult<ClaimSummaryDto>>, ProblemHttpResult>>
+        GetClaimantClaimsAsync(
+            string marketCode,
+            int? page,
+            int? pageSize,
+            HttpContext httpContext,
+            IClaimsApplicationService service,
+            CancellationToken cancellationToken)
+    {
+        var user = RequestUserContext.Get(httpContext);
+        if (!user.CanAccessMarket(marketCode))
+            return ApiEndpointResults.ForbiddenMarket();
+
+        if (!Guid.TryParse(user.UserId, out var claimantId))
+        {
+            return TypedResults.Problem(
+                statusCode: StatusCodes.Status400BadRequest,
+                title: "Claimant user ID must be a valid profile identifier.");
+        }
+
+        var result = await service.GetClaimantClaimsAsync(
+            new ClaimantClaimsQuery(claimantId, marketCode, page ?? 1, pageSize ?? 20),
+            cancellationToken);
+        return TypedResults.Ok(result);
     }
 
     private static async Task<Results<Created<ClaimDetailsDto>, ProblemHttpResult>> SubmitClaimAsync(

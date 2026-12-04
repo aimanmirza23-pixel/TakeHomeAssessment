@@ -1,0 +1,190 @@
+<section class="feature-heading">
+  <div>
+    <p class="eyebrow">CLAIMANT PORTAL</p>
+    <h2>Submit, track, and respond</h2>
+    <p>Use a fictional seeded profile to try the complete claimant journey.</p>
+  </div>
+</section>
+
+@if (errorMessage()) {
+  <p class="notice notice-error" role="alert">{{ errorMessage() }}</p>
+}
+@if (successMessage()) {
+  <p class="notice notice-success" role="status">{{ successMessage() }}</p>
+}
+
+<section class="claimant-layout">
+  <div class="claimant-main">
+    <article class="feature-card">
+      <div class="card-title">
+        <div>
+          <p class="eyebrow">NEW CLAIM</p>
+          <h3>Tell us what happened</h3>
+        </div>
+        <span class="market-pill">{{ activeProfile()?.marketCode ?? 'Select a profile' }}</span>
+      </div>
+      <form #claimForm="ngForm" (ngSubmit)="submitClaim(claimForm)">
+        <div class="form-grid">
+          <label class="field" for="claim-type">
+            <span>Claim type</span>
+            <select id="claim-type" name="type" [(ngModel)]="draft.type" required>
+              <option value="Motor">Motor</option>
+              <option value="Property">Property</option>
+            </select>
+          </label>
+          <label class="field" for="incident-date">
+            <span>Incident date</span>
+            <input
+              id="incident-date"
+              name="incidentDate"
+              type="date"
+              [max]="today"
+              [(ngModel)]="draft.incidentDate"
+              required
+            />
+          </label>
+          <label class="field field-wide" for="claim-description">
+            <span>Description</span>
+            <textarea
+              id="claim-description"
+              name="description"
+              rows="4"
+              maxlength="4000"
+              [(ngModel)]="draft.description"
+              placeholder="Describe the incident and any relevant details."
+              required
+            ></textarea>
+          </label>
+          <label class="field" for="estimated-liability">
+            <span>Estimated amount ({{ activeProfile()?.marketCode ?? 'local currency' }})</span>
+            <input
+              id="estimated-liability"
+              name="estimatedLiability"
+              type="number"
+              min="0"
+              step="0.01"
+              [(ngModel)]="draft.estimatedLiability"
+              required
+            />
+          </label>
+        </div>
+        <button class="button button-primary" type="submit" [disabled]="isSubmitting() || !activeProfile()">
+          {{ isSubmitting() ? 'Submitting…' : 'Submit claim' }}
+        </button>
+      </form>
+    </article>
+
+    <article class="feature-card">
+      <div class="card-title">
+        <div>
+          <p class="eyebrow">CLAIM TRACKING</p>
+          <h3>Your claims</h3>
+        </div>
+        <span class="count-pill">{{ claims().length }} shown</span>
+      </div>
+
+      @if (isLoadingClaims()) {
+        <p class="empty-state">Loading your claims…</p>
+      } @else if (claims().length === 0) {
+        <p class="empty-state">No claims found for this profile yet. Submit one above to get started.</p>
+      } @else {
+        <div class="claim-list">
+          @for (claim of claims(); track claim.claimId) {
+            <button
+              class="claim-row"
+              type="button"
+              [class.claim-row-active]="selectedClaim()?.claimId === claim.claimId"
+              (click)="selectClaim(claim.claimId)"
+            >
+              <span>
+                <strong>{{ claim.referenceNumber }}</strong>
+                <small>{{ claim.type }} · {{ claim.incidentDate | date: 'mediumDate' }}</small>
+              </span>
+              <span class="status-pill" [attr.data-status]="claim.status">{{ claim.status }}</span>
+            </button>
+          }
+        </div>
+      }
+    </article>
+  </div>
+
+  <aside class="claimant-side">
+    <article class="feature-card profile-card">
+      <p class="eyebrow">DEMO PROFILE</p>
+      <h3>Choose a fictional claimant</h3>
+      <label class="field" for="claimant-profile">
+        <span>Seeded claimant</span>
+        <select
+          id="claimant-profile"
+          [value]="selectedProfileId()"
+          (change)="selectProfile($event)"
+          [disabled]="isLoadingProfiles() || profiles().length === 0"
+        >
+          @for (profile of profiles(); track profile.claimantId) {
+            <option [value]="profile.claimantId">{{ profile.fullName }} · {{ profile.marketCode }}</option>
+          }
+        </select>
+      </label>
+      @if (isLoadingProfiles()) {
+        <p class="support-copy">Loading fictional profiles…</p>
+      } @else {
+        <p class="support-copy">
+          The selected profile is scoped to {{ activeProfile()?.marketCode ?? 'one market' }}. No
+          onboarding or real personal data is used.
+        </p>
+      }
+    </article>
+
+    @if (selectedClaim(); as claim) {
+      <article class="feature-card detail-card">
+        <p class="eyebrow">CLAIM DETAILS</p>
+        <h3>{{ claim.referenceNumber }}</h3>
+        <div class="detail-meta">
+          <span class="status-pill" [attr.data-status]="claim.status">{{ claim.status }}</span>
+          <span>{{ claim.marketCode }} · {{ claim.type }}</span>
+        </div>
+        <p class="claim-description">{{ claim.description }}</p>
+        <dl class="detail-list">
+          <div><dt>Incident</dt><dd>{{ claim.incidentDate | date: 'mediumDate' }}</dd></div>
+          <div><dt>Estimated</dt><dd>{{ claim.estimatedLiability | number: '1.2-2' }}</dd></div>
+          <div><dt>Reserve</dt><dd>{{ claim.reserveAmount | number: '1.2-2' }}</dd></div>
+        </dl>
+
+        <div class="information-requests">
+          <h4>Information requests</h4>
+          @if (claim.informationRequests.length === 0) {
+            <p class="support-copy">There are no information requests for this claim.</p>
+          } @else {
+            @for (request of claim.informationRequests; track request.informationRequestId) {
+              <div class="request-item">
+                <p>{{ request.question }}</p>
+                @if (request.response) {
+                  <p class="response-received"><strong>Your response:</strong> {{ request.response }}</p>
+                } @else {
+                  <label class="field" [for]="'response-' + request.informationRequestId">
+                    <span>Your response</span>
+                    <textarea
+                      [id]="'response-' + request.informationRequestId"
+                      rows="3"
+                      maxlength="4000"
+                      [value]="responseFor(request.informationRequestId)"
+                      (input)="updateResponse(request.informationRequestId, $event)"
+                    ></textarea>
+                  </label>
+                  <button
+                    class="button button-secondary"
+                    type="button"
+                    [disabled]="isResponding() || !responseFor(request.informationRequestId).trim()"
+                    (click)="provideInformation(request.informationRequestId)"
+                  >
+                    Send response
+                  </button>
+                }
+              </div>
+            }
+          }
+        </div>
+      </article>
+    }
+  </aside>
+</section>

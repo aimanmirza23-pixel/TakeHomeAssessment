@@ -30,6 +30,13 @@ export class RoleContextService {
     this.state.update((context) => ({ ...context, userId }));
   }
 
+  setMarketCodes(marketCodes: MarketCode[]): void {
+    this.state.update((context) => ({
+      ...context,
+      marketCodes: [...new Set(marketCodes)],
+    }));
+  }
+
   toggleMarket(marketCode: MarketCode): void {
     this.state.update((context) => {
       const marketCodes = context.marketCodes.includes(marketCode)

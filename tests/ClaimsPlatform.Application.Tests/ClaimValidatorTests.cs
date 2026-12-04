@@ -85,4 +85,16 @@ public sealed class ClaimValidatorTests
 
         Assert.Contains(result.Errors, error => error.PropertyName == nameof(query.PageSize));
     }
+
+    [Fact]
+    public void ClaimantClaimsValidator_RejectsInvalidMarketAndPageSize()
+    {
+        var validator = new ClaimantClaimsQueryValidator();
+        var query = new ClaimantClaimsQuery(Guid.NewGuid(), "XX", PageSize: 101);
+
+        var result = validator.Validate(query);
+
+        Assert.Contains(result.Errors, error => error.PropertyName == nameof(query.MarketCode));
+        Assert.Contains(result.Errors, error => error.PropertyName == nameof(query.PageSize));
+    }
 }

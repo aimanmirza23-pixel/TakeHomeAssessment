@@ -18,6 +18,8 @@ Open `http://localhost:4200`. The development server proxies `/api/**` to the AP
 
 The role preview supports Claimant, ClaimsOfficer, and Manager contexts, with the six market codes. In development, the HTTP interceptor adds `X-Correlation-Id` and the selected role headers to API calls. Those role headers are only a development stub, not authentication; production builds strip them. Claimant API calls still require an existing claimant profile ID.
 
+The claimant route (`/claimant`) lists fictional seeded profiles, submits claims, tracks owned claims, and responds to information requests. The profile lookup endpoint is development-only and does not provide onboarding. All demo data is fictional.
+
 ## Checks
 
 ```powershell
@@ -26,4 +28,4 @@ npm run build
 npm run build -- --configuration production
 ```
 
-The API's OpenAPI document is available at `/swagger/v1/swagger.json` when the backend is running. It remains the source contract; a typed Angular client is planned after the feature routes settle.
+The API's OpenAPI document is available at `/swagger/v1/swagger.json` when the backend is running. It remains the source contract; a typed Angular client will be generated once the Step 9–11 routes and API usage settle.

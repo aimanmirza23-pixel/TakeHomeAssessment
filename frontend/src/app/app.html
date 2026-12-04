@@ -7,24 +7,27 @@
         <small>APAC OPERATIONS</small>
       </span>
     </a>
+    <nav class="workspace-nav" aria-label="Workspace sections">
+      <a routerLink="/claimant" routerLinkActive="nav-link-active">Claimant</a>
+    </nav>
     <span class="environment-badge"><span aria-hidden="true"></span> Development</span>
   </header>
 
   <main>
     <section class="hero" aria-labelledby="page-title">
       <div>
-        <p class="eyebrow">PHASE 2 · STEP 8</p>
+        <p class="eyebrow">PHASE 2 · STEP 9</p>
         <h1 id="page-title">A clearer way to move claims forward.</h1>
         <p class="hero-copy">
-          One shared workspace for claimants, claims officers, and managers across six markets.
-          Choose a development role to prepare the local API context.
+          Submit a fictional claim, follow its progress, and respond to information requests.
+          Choose a seeded profile to get started.
         </p>
       </div>
-      <div class="hero-aside" aria-label="Platform foundations">
-        <span class="aside-label">CORE FOUNDATIONS</span>
-        <div><span>01</span> Role-aware workspace</div>
-        <div><span>02</span> REST API integration</div>
-        <div><span>03</span> Correlated requests</div>
+      <div class="hero-aside" aria-label="Claimant journey">
+        <span class="aside-label">CLAIMANT JOURNEY</span>
+        <div><span>01</span> Choose a demo profile</div>
+        <div><span>02</span> Submit and track a claim</div>
+        <div><span>03</span> Respond to requests</div>
       </div>
     </section>
 
@@ -84,10 +87,10 @@
 
     <section class="next-card" aria-label="Upcoming workspace features">
       <div>
-        <p class="eyebrow">NEXT</p>
-        <h2>Features arrive in reviewable steps</h2>
+        <p class="eyebrow">LOCAL ASSESSMENT DEMO</p>
+        <h2>Fictional data · No public hosting</h2>
       </div>
-      <p>Claimant portal · Officer workbench · Manager overview</p>
+      <p>REST for user actions · Kafka for downstream events</p>
     </section>
 
     <router-outlet />

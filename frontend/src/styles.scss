@@ -20,3 +20,41 @@ input,
 select {
   font: inherit;
 }
+
+.topbar {
+  gap: 20px;
+}
+
+.workspace-nav {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.workspace-nav a {
+  padding: 9px 12px;
+  border-radius: 8px;
+  color: #53636b;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.workspace-nav a:hover,
+.workspace-nav .nav-link-active {
+  background: #edf5f2;
+  color: #245c4b;
+}
+
+@media (max-width: 720px) {
+  .topbar {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .workspace-nav {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+  }
+}

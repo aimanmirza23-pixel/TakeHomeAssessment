@@ -33,6 +33,12 @@ public sealed record ClaimDetailsDto(
     AssessmentDto? Assessment,
     DecisionDto? Decision);
 
+/// <summary>A fictional claimant profile created by the development sample seeder.</summary>
+public sealed record DemoClaimantProfileDto(
+    Guid ClaimantId,
+    string FullName,
+    string MarketCode);
+
 /// <summary>An information request and the claimant's response, if provided.</summary>
 public sealed record InformationRequestDto(
     Guid InformationRequestId,

@@ -27,6 +27,45 @@ public sealed class ClaimRepository(ClaimsDbContext dbContext) : IClaimRepositor
     public async Task AddAsync(Claim claim, CancellationToken cancellationToken) =>
         await dbContext.Claims.AddAsync(claim, cancellationToken);
 
+    public async Task<IReadOnlyList<DemoClaimantProfileDto>> GetSeededClaimantsAsync(
+        CancellationToken cancellationToken) =>
+        await dbContext.Claimants
+            .AsNoTracking()
+            .Where(claimant => claimant.Email.EndsWith("@example.test"))
+            .OrderBy(claimant => claimant.PreferredMarketCode)
+            .ThenBy(claimant => claimant.FullName)
+            .Select(claimant => new DemoClaimantProfileDto(
+                claimant.Id,
+                claimant.FullName,
+                claimant.PreferredMarketCode))
+            .ToArrayAsync(cancellationToken);
+
+    public async Task<PagedResult<ClaimSummaryDto>> GetClaimantClaimsAsync(
+        ClaimantClaimsQuery query,
+        CancellationToken cancellationToken)
+    {
+        var marketCode = query.MarketCode.ToUpperInvariant();
+        var claimsQuery = dbContext.Claims
+            .AsNoTracking()
+            .Where(claim =>
+                claim.ClaimantId == query.ClaimantId &&
+                claim.MarketCode == marketCode);
+
+        var totalCount = await claimsQuery.CountAsync(cancellationToken);
+        var claims = await claimsQuery
+            .OrderByDescending(claim => claim.ReportedAt)
+            .ThenBy(claim => claim.Id)
+            .Skip((query.Page - 1) * query.PageSize)
+            .Take(query.PageSize)
+            .ToListAsync(cancellationToken);
+
+        return new PagedResult<ClaimSummaryDto>(
+            claims.Select(ToSummaryDto).ToArray(),
+            query.Page,
+            query.PageSize,
+            totalCount);
+    }
+
     public async Task<PagedResult<ClaimSummaryDto>> GetWorkloadAsync(
         ClaimWorkloadQuery query,
         CancellationToken cancellationToken)

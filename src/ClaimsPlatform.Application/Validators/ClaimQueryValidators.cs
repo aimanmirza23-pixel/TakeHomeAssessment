@@ -26,6 +26,17 @@ public sealed class ClaimWorkloadQueryValidator : AbstractValidator<ClaimWorkloa
     }
 }
 
+public sealed class ClaimantClaimsQueryValidator : AbstractValidator<ClaimantClaimsQuery>
+{
+    public ClaimantClaimsQueryValidator()
+    {
+        RuleFor(query => query.ClaimantId).NotEmpty();
+        RuleFor(query => query.MarketCode).NotEmpty().Must(Market.IsValidCode);
+        RuleFor(query => query.Page).InclusiveBetween(1, 1_000_000);
+        RuleFor(query => query.PageSize).InclusiveBetween(1, 100);
+    }
+}
+
 public sealed class LiabilityExposureQueryValidator : AbstractValidator<LiabilityExposureQuery>
 {
     public LiabilityExposureQueryValidator()

@@ -338,3 +338,22 @@ Owner review of solution layout + docker-compose.yml before we proceed to Domain
 **Validation:** AppHost build succeeds with 0 warnings and 0 errors; Angular production build succeeds; all 6 Angular tests pass. The one-command launcher started PostgreSQL 16, Kafka, the API, and Angular under Aspire. A browser request through the Aspire-provided `/api` proxy reached the API and returned HTTP 200 with valid development role headers. The temporary Aspire containers were stopped after verification; the pre-existing unrelated PostgreSQL container was left running.
 
 **Status:** Aspire activation override implemented and verified at 17:20 +08. Step 9 remains the next implementation step, scoped to seeded fictional claimant profiles.
+
+## Entry 015 – 2026-12-04 17:32 +08 | Phase 2 Step 9 – Claimant Portal
+
+**What was asked of the AI:** Begin Phase 2 Steps 9–11. The owner had previously chosen fictional seeded claimant profiles, deferred onboarding, and requested a typed OpenAPI client only after feature routes settle.
+
+**What was implemented for Step 9:**
+- Added a development-only read endpoint that returns the seeded fictional claimant ID, display name, and market without exposing email addresses or allowing profile creation.
+- Added a paginated claimant claims query scoped to the authenticated development profile ID and the selected market. Extended the API request examples and added validation and market-boundary coverage.
+- Built the Angular claimant route for selecting a seeded profile, submitting a claim, browsing owned claims, opening claim details, and responding to outstanding information requests. Mutations use generated idempotency keys; existing interceptor behavior supplies correlation and development role context.
+- Kept the API and data model single-service; no migration or claimant-onboarding endpoint was needed.
+
+**Trade-offs and boundaries:**
+- The profile lookup is development-only and returns only the minimum fields needed for a local demo. The email suffix is used server-side to distinguish fictional seeded profiles; it is not returned to the browser.
+- Claimant access remains a development role stub rather than authentication. Production identity and authorization remain out of scope, and no public deployment was performed.
+- The OpenAPI client remains deferred until the officer and manager route usage also settles, honoring the owner override rather than generating against an incomplete feature surface.
+
+**Validation:** API build succeeded with 0 warnings and 0 errors; 6 application tests and the targeted Testcontainers API end-to-end test passed. Angular claimant tests passed (7 tests total) and the production build succeeded without stylesheet-budget warnings.
+
+**Status:** Step 9 implementation and validation completed at 17:32 +08. Steps 10 and 11 remain to be implemented.

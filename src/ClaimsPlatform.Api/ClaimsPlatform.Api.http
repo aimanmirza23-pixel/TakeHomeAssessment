@@ -17,6 +17,17 @@ Accept: application/json
 GET {{baseUrl}}/swagger/v1/swagger.json
 Accept: application/json
 
+### Development-only fictional claimant profiles
+GET {{baseUrl}}/api/demo/claimants
+Accept: application/json
+
+### List claims owned by the selected claimant profile
+GET {{baseUrl}}/api/claims?marketCode={{marketCode}}&page=1&pageSize=20
+Accept: application/json
+X-User-Role: Claimant
+X-User-Id: {{claimantId}}
+X-Market-Codes: {{marketCode}}
+
 ### Submit a claim (replace claimantId with a seeded claimant profile GUID)
 POST {{baseUrl}}/api/claims
 Content-Type: application/json
