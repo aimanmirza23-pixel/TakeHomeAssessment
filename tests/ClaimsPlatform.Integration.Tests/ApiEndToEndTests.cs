@@ -327,6 +327,17 @@ public sealed class ApiEndToEndTests(LocalInfrastructureFixture fixture)
         Assert.Equal(HttpStatusCode.OK, openApiResponse.StatusCode);
         var openApi = await openApiResponse.Content.ReadAsStringAsync();
         Assert.Contains("/api/claims/{claimId}", openApi, StringComparison.Ordinal);
+        using var openApiDocument = JsonDocument.Parse(openApi);
+        var claimStatusSchema = openApiDocument.RootElement
+            .GetProperty("components")
+            .GetProperty("schemas")
+            .GetProperty(nameof(ClaimStatus));
+        Assert.Equal("string", claimStatusSchema.GetProperty("type").GetString());
+        Assert.Equal(
+            Enum.GetNames<ClaimStatus>(),
+            claimStatusSchema.GetProperty("enum").EnumerateArray()
+                .Select(value => value.GetString())
+                .ToArray());
 
         using var wrongOwnerResponse = await SendAsync(
             client,

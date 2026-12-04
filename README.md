@@ -14,13 +14,15 @@ Young Graduate Programme – Take-Home Assessment (Full-stack Developer)
 
 ## Current Status
 
-Steps 1–6 are implemented. The persistence path writes domain events to a PostgreSQL outbox in the same transaction as claim changes, and a background dispatcher retries Kafka delivery. The solution builds, and all six Testcontainers integration tests passed in the current environment, including the claim lifecycle, outbox-to-Kafka delivery, and market-boundary checks. The Aspire launcher was not rerun as part of this follow-up.
+Phase 1 backend implementation is complete. The persistence path writes domain events to a PostgreSQL outbox in the same transaction as claim changes, and a background dispatcher retries Kafka delivery. All six Testcontainers integration tests passed in the previous full run, including the claim lifecycle, outbox-to-Kafka delivery, and market-boundary checks. The Aspire launcher was not rerun as part of this follow-up.
 
 Phase 2 Step 8 is implemented: the Angular workspace has development/production environments, an API proxy, a development-only role and market context, and a correlation/role-header interceptor. Aspire starts the Angular dev server alongside the backend, installing npm dependencies as needed. Its production build and six focused tests passed during Step 8 validation. Step 8 is complete.
 
 Phase 2 Step 9 is implemented: the claimant portal uses fictional seeded profiles to submit claims, view a market-scoped claim list and detail, and answer information requests. A read-only development endpoint exposes only the seeded profile ID, name, and market; claimant listing is scoped by both claimant ID and market. Claimant onboarding remains out of scope.
 
-Phase 2 Step 10 is implemented: officers have a filterable, paginated market worklist, claim details and lifecycle actions, and a workload summary. The shared summary endpoint now permits officers to query only their authorized markets while managers retain cross-market access. Step 11 is next.
+Phase 2 Step 10 is implemented: officers have a filterable, paginated market worklist, claim details and lifecycle actions, and a workload summary. The shared summary endpoint now permits officers to query only their authorized markets while managers retain cross-market access.
+
+Phase 2 Step 11 is implemented: managers can review liability exposure per market and currency alongside cross-market workload counts. It reuses the existing REST endpoints and does not combine unlike currencies. The Angular app now uses a generated typed client from OpenAPI; generated optional response fields are checked before being exposed to feature code.
 
 ### Assessment-use restrictions
 
@@ -79,7 +81,7 @@ dotnet run --project src/ClaimsPlatform.AppHost
 
 Stop the AppHost with `Ctrl+C`. Aspire stops its processes and containers; named database volumes are retained.
 
-The API publishes its OpenAPI document at `/swagger/v1/swagger.json`. The OpenAPI document remains the frontend contract source; a typed Angular client will be generated after the feature routes settle.
+The API publishes its OpenAPI document at `/swagger/v1/swagger.json`. The frontend client is generated from this contract after the feature routes settle. Swagger documents enums as strings to match the API's JSON serialization.
 
 ### Run only the Angular workspace (optional)
 
@@ -110,7 +112,7 @@ docker compose up -d
 
 ## Next Steps
 
-1. Implement Step 11: manager liability exposure and cross-market summary
+All planned Phase 2 feature steps (8–11) are implemented. The next action is owner review and a local walkthrough; keep the assessment demo private and do not deploy it publicly.
 
 ### Persistence
 

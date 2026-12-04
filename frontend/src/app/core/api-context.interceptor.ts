@@ -13,6 +13,14 @@ export const apiContextInterceptor: HttpInterceptorFn = (request, next) => {
   const roleContext = inject(RoleContextService).context();
   let headers = request.headers;
 
+  if (
+    request.method === 'POST'
+    && (request.url === `${apiBaseUrl}/claims` || request.url.startsWith(`${apiBaseUrl}/claims/`))
+    && !headers.has('Idempotency-Key')
+  ) {
+    headers = headers.set('Idempotency-Key', crypto.randomUUID());
+  }
+
   if (!headers.has('X-Correlation-Id')) {
     headers = headers.set('X-Correlation-Id', crypto.randomUUID());
   }

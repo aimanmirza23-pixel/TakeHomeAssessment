@@ -1,0 +1,270 @@
+:host {
+  display: block;
+  margin-top: 24px;
+}
+
+.feature-heading,
+.card-title {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.feature-heading {
+  margin-bottom: 18px;
+}
+
+.feature-heading h2,
+.feature-card h3 {
+  margin: 0;
+  color: #1b2c35;
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+
+.feature-heading > div > p:last-child,
+.empty-state {
+  color: #607076;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.feature-heading > div > p:last-child {
+  margin: 8px 0 0;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: #68827e;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+}
+
+.notice {
+  margin: 0 0 16px;
+  padding: 12px 15px;
+  border-radius: 9px;
+  background: #fff1ef;
+  color: #8d302a;
+  font-size: 13px;
+}
+
+.feature-card {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid #e3e9ea;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(21 59 74 / 4%);
+}
+
+.feature-card h3 {
+  font-size: 17px;
+}
+
+.market-picker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.market-picker fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.market-option {
+  min-width: 68px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 10px;
+  border: 1px solid #e0e8e8;
+  border-radius: 8px;
+  color: #34474d;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.market-option:has(input:checked) {
+  border-color: #73b5a2;
+  background: #f0f8f5;
+  color: #245c4b;
+}
+
+.market-option input {
+  accent-color: #287c68;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.manager-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+
+.metric-card {
+  display: grid;
+  gap: 8px;
+  padding: 17px;
+  border: 1px solid #e3e9ea;
+  border-radius: 11px;
+  background: #fff;
+}
+
+.metric-card span {
+  color: #607076;
+  font-size: 11px;
+}
+
+.metric-card strong {
+  color: #1b6453;
+  font-size: 24px;
+}
+
+.manager-panels {
+  display: grid;
+  gap: 14px;
+}
+
+.data-caption,
+.empty-state {
+  color: #6a7a7f;
+  font-size: 11px;
+}
+
+.exposure-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.exposure-card {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid #e6ecec;
+  border-radius: 10px;
+  background: #fbfcfc;
+}
+
+.exposure-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.exposure-heading small,
+.currency-label {
+  color: #6a7a7f;
+  font-size: 10px;
+}
+
+.market-pill {
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: #edf5f2;
+  color: #245c4b;
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.exposure-card > strong {
+  color: #203841;
+  font-size: 19px;
+}
+
+.table-scroll {
+  overflow-x: auto;
+  margin-top: 16px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+  font-size: 11px;
+}
+
+th,
+td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #e8eeee;
+  text-align: right;
+}
+
+thead th {
+  color: #66777c;
+  font-weight: 650;
+}
+
+th:first-child,
+tbody th {
+  text-align: left;
+}
+
+tbody th {
+  color: #263b42;
+  font-weight: 700;
+}
+
+td {
+  color: #465a60;
+  font-variant-numeric: tabular-nums;
+}
+
+.empty-state {
+  margin: 16px 0 0;
+  line-height: 1.6;
+}
+
+@media (max-width: 780px) {
+  .market-picker {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .exposure-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .feature-card {
+    padding: 18px;
+  }
+
+  .manager-metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .exposure-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .card-title {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

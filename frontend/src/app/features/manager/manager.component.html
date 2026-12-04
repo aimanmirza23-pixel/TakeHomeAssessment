@@ -1,0 +1,114 @@
+<section class="feature-heading">
+  <div>
+    <p class="eyebrow">MANAGER OVERVIEW</p>
+    <h2>Regional liability and workload</h2>
+    <p>Compare fictional market exposure and claim volumes without combining different currencies.</p>
+  </div>
+</section>
+
+@if (errorMessage()) {
+  <p class="notice notice-error" role="alert">{{ errorMessage() }}</p>
+}
+
+<section class="feature-card market-picker" aria-labelledby="market-picker-heading">
+  <div>
+    <p class="eyebrow">MARKET SCOPE</p>
+    <h3 id="market-picker-heading">Choose markets to include</h3>
+  </div>
+  <fieldset>
+    <legend class="visually-hidden">Markets for the regional summary</legend>
+    @for (market of markets; track market) {
+      <label class="market-option">
+        <input
+          type="checkbox"
+          [checked]="selectedMarkets().includes(market)"
+          (change)="toggleMarket(market, $event)"
+        />
+        <span>{{ market }}</span>
+      </label>
+    }
+  </fieldset>
+</section>
+
+<section class="manager-metrics" aria-label="Regional claim metrics">
+  <article class="metric-card">
+    <span>Claims in scope</span>
+    <strong>{{ isLoadingSummary() ? '—' : totalClaims }}</strong>
+  </article>
+  <article class="metric-card">
+    <span>Open claims</span>
+    <strong>{{ isLoadingSummary() ? '—' : openClaims }}</strong>
+  </article>
+  <article class="metric-card">
+    <span>Markets selected</span>
+    <strong>{{ selectedMarkets().length }}</strong>
+  </article>
+</section>
+
+<section class="manager-panels">
+  <article class="feature-card">
+    <div class="card-title">
+      <div>
+        <p class="eyebrow">LIABILITY EXPOSURE</p>
+        <h3>Outstanding reserve by market</h3>
+      </div>
+      <span class="data-caption">Amounts remain in local currency</span>
+    </div>
+    @if (isLoadingExposure()) {
+      <p class="empty-state">Loading liability exposure…</p>
+    } @else if (liabilityExposure().length === 0) {
+      <p class="empty-state">No exposure data is available for these markets.</p>
+    } @else {
+      <div class="exposure-grid">
+        @for (exposure of liabilityExposure(); track exposure.marketCode) {
+          <div class="exposure-card">
+            <div class="exposure-heading">
+              <span class="market-pill">{{ exposure.marketCode }}</span>
+              <small>{{ exposure.openClaimCount }} open</small>
+            </div>
+            <strong>{{ exposure.outstandingReserve | number: '1.2-2' }}</strong>
+            <span class="currency-label">{{ exposure.currency }} outstanding reserve</span>
+          </div>
+        }
+      </div>
+    }
+  </article>
+
+  <article class="feature-card workload-card">
+    <div class="card-title">
+      <div>
+        <p class="eyebrow">CROSS-MARKET WORKLOAD</p>
+        <h3>Claim counts by status</h3>
+      </div>
+      @if (isLoadingSummary()) {
+        <span class="data-caption">Loading…</span>
+      }
+    </div>
+    @if (!isLoadingSummary() && workloadSummary().length === 0) {
+      <p class="empty-state">No claim activity is available for these markets.</p>
+    } @else {
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Market</th>
+              @for (status of statuses; track status) {
+                <th scope="col">{{ status }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (market of selectedMarkets(); track market) {
+              <tr>
+                <th scope="row">{{ market }}</th>
+                @for (status of statuses; track status) {
+                  <td>{{ countForMarketAndStatus(market, status) }}</td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </article>
+</section>

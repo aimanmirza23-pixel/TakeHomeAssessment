@@ -12,5 +12,10 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/officer/officer.component').then((module) => module.OfficerComponent),
   },
+  {
+    path: 'manager',
+    loadComponent: () =>
+      import('./features/manager/manager.component').then((module) => module.ManagerComponent),
+  },
   { path: '**', redirectTo: 'claimant' },
 ];

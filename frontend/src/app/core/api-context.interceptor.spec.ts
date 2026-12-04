@@ -38,6 +38,40 @@ describe('apiContextInterceptor', () => {
       expect(externalRequest.request.headers.has('X-User-Role')).toBe(false);
       externalRequest.flush({});
     });
+
+    it('adds idempotency keys to claim mutations and preserves supplied keys', () => {
+      const client = TestBed.inject(HttpClient);
+      client.post('/api/claims', {}).subscribe();
+      const createRequest = TestBed.inject(HttpTestingController).expectOne('/api/claims');
+      expect(createRequest.request.headers.get('Idempotency-Key')).toMatch(
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
+      );
+      createRequest.flush({});
+
+      client
+        .post('/api/claims/claim-123/assign', {}, { headers: { 'Idempotency-Key': 'retry-key' } })
+        .subscribe();
+      const mutationRequest = TestBed.inject(HttpTestingController).expectOne(
+        '/api/claims/claim-123/assign',
+      );
+      expect(mutationRequest.request.headers.get('Idempotency-Key')).toBe('retry-key');
+      mutationRequest.flush({});
+    });
+
+    it('does not add idempotency keys to claim reads or unrelated POSTs', () => {
+      const client = TestBed.inject(HttpClient);
+      client.get('/api/claims').subscribe();
+      const readRequest = TestBed.inject(HttpTestingController).expectOne('/api/claims');
+      expect(readRequest.request.headers.has('Idempotency-Key')).toBe(false);
+      readRequest.flush({});
+
+      client.post('/api/workload/summary', {}).subscribe();
+      const unrelatedRequest = TestBed.inject(HttpTestingController).expectOne(
+        '/api/workload/summary',
+      );
+      expect(unrelatedRequest.request.headers.has('Idempotency-Key')).toBe(false);
+      unrelatedRequest.flush({});
+    });
   });
 
   describe('in production', () => {

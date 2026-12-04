@@ -1,14 +1,17 @@
-export type ClaimType = 'Motor' | 'Property';
+import type {
+  AssessClaimRequest,
+  ClaimStatus as OpenApiClaimStatus,
+  ClaimType as OpenApiClaimType,
+  DecideClaimRequest,
+  DecisionOutcome as OpenApiDecisionOutcome,
+  RequestInformationRequest,
+  SubmitClaimRequest,
+} from './generated';
 
-export type ClaimStatus =
-  | 'Submitted'
-  | 'UnderReview'
-  | 'InformationRequested'
-  | 'Assessed'
-  | 'Settled'
-  | 'Rejected';
-
-export type DecisionOutcome = 'Settled' | 'Rejected';
+export type ClaimType = OpenApiClaimType;
+export type ClaimStatus = OpenApiClaimStatus;
+export type DecisionOutcome = OpenApiDecisionOutcome;
+export type { AssessClaimRequest, DecideClaimRequest, RequestInformationRequest, SubmitClaimRequest };
 
 export interface DemoClaimantProfileDto {
   claimantId: string;
@@ -38,23 +41,27 @@ export interface InformationRequestDto {
   requestedByOfficerId: string;
 }
 
+export interface AssessmentDto {
+  notes: string;
+  recommendedAmount: number;
+  assessedByOfficerId: string;
+  assessedAt: string;
+}
+
+export interface DecisionDto {
+  outcome: DecisionOutcome;
+  amount: number;
+  reason: string;
+  decidedByOfficerId: string;
+  decidedAt: string;
+}
+
 export interface ClaimDetailsDto extends ClaimSummaryDto {
   claimantId: string;
   description: string;
   informationRequests: InformationRequestDto[];
-  assessment: {
-    notes: string;
-    recommendedAmount: number;
-    assessedByOfficerId: string;
-    assessedAt: string;
-  } | null;
-  decision: {
-    outcome: DecisionOutcome;
-    amount: number;
-    reason: string;
-    decidedByOfficerId: string;
-    decidedAt: string;
-  } | null;
+  assessment: AssessmentDto | null;
+  decision: DecisionDto | null;
 }
 
 export interface PagedResult<T> {
@@ -62,15 +69,6 @@ export interface PagedResult<T> {
   page: number;
   pageSize: number;
   totalCount: number;
-}
-
-export interface SubmitClaimRequest {
-  marketCode: string;
-  type: ClaimType;
-  claimantId: string;
-  incidentDate: string;
-  description: string;
-  estimatedLiability: number;
 }
 
 export interface WorkloadSummaryDto {
@@ -92,19 +90,4 @@ export interface OfficerWorkloadQuery {
   pageSize: number;
   status?: ClaimStatus;
   assignedOfficerId?: string;
-}
-
-export interface RequestInformationRequest {
-  question: string;
-}
-
-export interface AssessClaimRequest {
-  notes: string;
-  recommendedAmount: number;
-}
-
-export interface DecideClaimRequest {
-  outcome: DecisionOutcome;
-  amount: number;
-  reason: string;
 }

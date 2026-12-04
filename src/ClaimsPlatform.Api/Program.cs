@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using ClaimsPlatform.Api.Endpoints;
 using ClaimsPlatform.Api.HealthChecks;
 using ClaimsPlatform.Api.Middleware;
+using ClaimsPlatform.Api.OpenApi;
 using ClaimsPlatform.Application.Interfaces;
 using ClaimsPlatform.Application.Services;
 using ClaimsPlatform.Application.Validators;
@@ -25,6 +26,7 @@ builder.Host.UseSerilog((_, _, loggerConfiguration) =>
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
+    options.SchemaFilter<StringEnumSchemaFilter>();
     var apiXml = Path.Combine(AppContext.BaseDirectory, $"{Assembly.GetExecutingAssembly().GetName().Name}.xml");
     var applicationXml = Path.Combine(AppContext.BaseDirectory, "ClaimsPlatform.Application.xml");
     options.IncludeXmlComments(apiXml);

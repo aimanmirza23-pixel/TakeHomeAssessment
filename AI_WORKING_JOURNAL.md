@@ -376,3 +376,25 @@ Owner review of solution layout + docker-compose.yml before we proceed to Domain
 **Validation:** API build succeeded with 0 warnings and 0 errors; the targeted Testcontainers API end-to-end test passed. Angular tests passed (8 tests total) and the production build succeeded without stylesheet-budget warnings.
 
 **Status:** Step 10 implementation and validation completed at 17:44 +08. Step 11 remains to be implemented.
+
+## Entry 017 – 2026-12-04 17:56 +08 | Phase 2 Step 11 – Manager Liability View
+
+**What was asked of the AI:** Finish Phase 2 Step 11 with a lightweight manager view, then generate and use the Angular client from OpenAPI now that claimant, officer, and manager routes have settled. Preserve the local-only assessment constraints and record the actual implementation trade-offs.
+
+**What was implemented for Step 11:**
+- Added the manager dashboard for selecting markets and reviewing liability exposure and workload by status, using the existing manager/workload REST endpoints.
+- Kept exposure grouped by currency; unlike currencies are not added into a misleading regional total.
+- Generated Angular request functions and models from the API's live OpenAPI document with `ng-openapi-gen`. The shared `ClaimsApiService` calls those generated functions and validates optional OpenAPI response fields before returning required feature models.
+- Added a Swagger schema filter so enum schemas advertise string values, matching the API's `JsonStringEnumConverter`; verified the schema in the Testcontainers API test.
+- Added interceptor-generated idempotency keys for claim POST mutations while preserving caller-provided keys; read-only and unrelated requests remain unchanged.
+- Updated the frontend and project documentation. Kept the assessment local/private and used only fictional data.
+
+**Trade-offs and boundaries:**
+- Reused the existing REST endpoints rather than introducing a manager-specific aggregation service, another backend process, or additional infrastructure.
+- Used generated functional API calls rather than per-tag service wrappers; this avoids carrying unused operations into the frontend and avoids the generator's broken path imports for a nested tag service.
+- The response adapter throws when required fields are missing instead of silently constructing partial UI data. OpenAPI generation remains a deliberate local command after API changes, not a build-time network dependency.
+- The earlier direct Aspire startup attempt did not provide a usable API endpoint in that environment; the API integration path was verified with Testcontainers instead. No public hosting was attempted.
+
+**Validation:** API build succeeded with 0 warnings and 0 errors. The targeted Testcontainers API lifecycle test passed, including string-enum OpenAPI schema assertions. Angular tests passed (13 tests total) and the production build succeeded with no budget warnings.
+
+**Status:** Phase 2 Step 11 implementation and validation completed at 17:56 +08. Steps 9–11 are complete and ready for owner review.

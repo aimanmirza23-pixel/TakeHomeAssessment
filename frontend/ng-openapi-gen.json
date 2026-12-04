@@ -1,0 +1,8 @@
+{
+  "input": "http://localhost:5051/swagger/v1/swagger.json",
+  "output": "src/app/api/generated",
+  "services": false,
+  "promises": false,
+  "indexFile": true,
+  "ignoreUnusedModels": false
+}
