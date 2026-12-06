@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using ClaimsPlatform.Api.Data;
 using ClaimsPlatform.Api.Endpoints;
+using ClaimsPlatform.Api.Events;
 using ClaimsPlatform.Api.Middleware;
 using Microsoft.EntityFrameworkCore;
 
@@ -17,6 +18,7 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<DomainExceptionHandler>();
 builder.Services.AddExceptionHandler<ConcurrencyExceptionHandler>();
+builder.Services.AddOutbox(builder.Configuration);
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
