@@ -150,4 +150,52 @@ Phase 2 — the claim aggregate, state machine, guards, information requests and
 ### Next
 Phase 3 — the claimant HTTP surface: submit, track, list, respond, and decision receipt.
 
+---
+
+## Phase 3 — Claimant HTTP surface (2026-12-06)
+
+**Goal:** a claimant can submit, track, list and answer a request end to end over HTTP.
+
+### What I asked the AI
+- Add submit, get, list-by-claimant and information-response endpoints.
+- Map domain rule failures to problem details instead of 500s.
+- Keep the contract explicit enough for Swagger and curl.
+
+### What I accepted
+- Four endpoints under `/api`, DTO records in `Contracts`, and hand-written mapping.
+- `201 Created` with a `Location` header on submission.
+- Global `IExceptionHandler`s: `DomainException` → its own status code, EF concurrency → 409.
+- `DateOnly` and string enums in the JSON contract.
+- A `POST` endpoint for the information response rather than a `PATCH`, because it is an action
+  with an identity (`informationRequestId`), not a partial update.
+
+### What I challenged
+- The API test caught a real SQLite limitation: **`ORDER BY` on `DateTimeOffset` is unsupported**.
+  Fixed with a global value converter to a binary integer, so chronological ordering and range
+  filtering work. This was found by executing the query, not by reading documentation.
+- A late-bound `Guid` on a new timeline entry was sent as `UPDATE`, matched zero rows, and
+  surfaced as a concurrency conflict. Root cause: EF treated client-set keys as existing rows.
+  Fixed with `ValueGeneratedNever()` on all client-assigned Guid keys. The test caught it; the
+  exception handler correctly reported 409 while the real bug was insert/update classification.
+- Request validation was initially duplicated in every endpoint. Kept the guards in the domain
+  and limited endpoints to identity and market checks, so there is one source of truth.
+
+### What I overrode
+- AutoMapper → a 40-line static mapper. Two DTO shapes do not justify a dependency.
+- A generic `PATCH /claims/{id}` → the four explicit claimant actions.
+
+### Verification
+- `dotnet build` — 0 warnings, 0 errors.
+- `dotnet test` — 20 passed, 0 failed (5 new API tests, including market mismatch and wrong owner).
+- Manual: submitted a claim against a fresh database, fetched it, listed Alice's claims.
+
+### Commits
+- `feat(api): claimant submission, tracking and information responses`
+- `test(api): cover claimant submission, tracking and ownership`
+- `fix(data): store DateTimeOffset as sortable integers and stop EF updating new child rows`
+
+### Next
+Phase 4 — officer queue, assignment conflict handling, assessment, decisions, workload and exposure.
+
+
 
