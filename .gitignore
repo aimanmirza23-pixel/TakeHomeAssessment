@@ -1,0 +1,27 @@
+# .NET
+bin/
+obj/
+*.user
+.vs/
+artifacts/
+*.db
+*.db-shm
+*.db-wal
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+npm-debug.log*
+
+# Local configuration
+.env
+appsettings.Local.json
+
+# Test and coverage output
+TestResults/
+coverage/
+
+# OS
+.DS_Store
+Thumbs.db
