@@ -48,6 +48,8 @@
           role="tab"
           [attr.aria-selected]="scope() === 'mine'"
           [class.active]="scope() === 'mine'"
+          [disabled]="marketCode() !== homeMarketCode()"
+          [title]="marketCode() !== homeMarketCode() ? 'My work is only available in your assigned market.' : ''"
           (click)="setScope('mine')"
         >
           My work
@@ -68,9 +70,22 @@
           [class.active]="scope() === 'all'"
           (click)="setScope('all')"
         >
-          All {{ marketCode() }}
+          All claims
         </button>
       </div>
+
+      <label class="status-filter">
+        <span class="section-label">Review market</span>
+        <select
+          [value]="marketCode()"
+          (change)="setMarket($any($event.target).value)"
+          aria-label="Select market to review"
+        >
+          @for (market of markets; track market.code) {
+            <option [value]="market.code">{{ market.name }} ({{ market.code }})</option>
+          }
+        </select>
+      </label>
 
       <label class="status-filter">
         <span class="section-label">Status</span>
@@ -138,7 +153,12 @@
     } @else if (detail(); as claim) {
       <claim-detail-card [claim]="claim">
         <div class="officer-actions">
-          @if (!claim.assignedOfficer) {
+          @if (claim.marketCode !== homeMarketCode()) {
+            <p class="action-note">
+              Review only: this claim is in {{ claim.marketCode }}. Choose an officer assigned to
+              that market to make changes.
+            </p>
+          } @else if (!claim.assignedOfficer) {
             <div class="action-row">
               <div>
                 <strong>Unassigned claim</strong>

@@ -491,6 +491,11 @@ are the timestamps shown in the user's local timezone (UTC+08:00).
   screen. A Live indicator reflects the active client-side subscription.
 - Updated the demo walkthrough to demonstrate Alice submitting a Thailand incident and Devi
   receiving, assigning and assessing it while the manager dashboard updates.
+- The default officer persona's queue was limited to that officer's home market, which hid a
+  travel claim filed in another market. Added a **Review market** selector across all six markets,
+  made non-home-market claim details explicitly read-only, and sorted the queue newest-first.
+- Changing the active officer persona resets the review market to that officer's assigned market;
+  server-side assignment and lifecycle market guards remain authoritative.
 
 ### Verification
 
@@ -499,11 +504,48 @@ are the timestamps shown in the user's local timezone (UTC+08:00).
 - `npx ng test --watch=false` — 2 passed.
 - Portfolio SSE fan-out is in-process for the single-instance demo. Multi-instance hosting needs
   a shared backplane; this limitation is documented in the architecture and API contract.
+- `GET /api/claims` returns newest claims first; a focused API test verifies queue ordering.
 
 ### Commits
 
 - `dfa2206` — allow cross-market incident submission.
 - `c38efa1` — stream live claim activity to staff workspaces.
+
+---
+
+## Follow-up — Cross-market officer review (2026-12-06)
+
+Prompt time below is the timestamp shown in the user's local timezone (UTC+08:00).
+
+### Prompt log
+
+| Prompt time (UTC+08:00) | User request |
+|---|---|
+| 14:28:00.059 | The officer cannot find the latest claimant claim; add a way to change markets for review and record the prompt as a challenge/override. |
+
+### What I challenged
+
+- The fixed officer-market queue was correct for mutation authorization but too restrictive for
+  discovering claims created while a claimant was travelling. Review visibility and permission to
+  change a claim are separate concerns.
+- An oldest-first queue made the newest claim harder to notice even within the selected market.
+
+### What changed
+
+- Added a **Review market** filter for all six supported markets. Switching away from the selected
+  officer's home market displays matching claims in read-only mode.
+- Returning to an officer persona assigned to the claim market enables the existing assign,
+  request-information, assessment and decision workflow.
+- The officer queue is now sorted newest-first; the default unassigned queue brings incoming work
+  into view.
+- Updated the API contract, README and demo guide to explain cross-market review versus market-bound
+  actions.
+
+### Verification
+
+- `dotnet test` — 36 passed, 0 failed.
+- `npm run build` — succeeded.
+- `npx ng test --watch=false` — 2 passed.
 
 
 

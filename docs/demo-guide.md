@@ -83,15 +83,17 @@ transactional outbox row, and the claimant's own list.
 
 ### 2. Officer picks the claim up
 
-1. Switch to the **Officer** tab. Chen Wei is selected.
-2. Open **Unassigned**. The claim from step 1 is there.
-3. Select it and click **Assign to me**.
+1. Switch to the **Officer** tab. Chen Wei is selected, with Singapore as the review market.
+2. Change **Review market** to Thailand. The claim from step 1 appears at the top of the queue.
+   Chen can inspect it, but the detail is read-only because his assigned market is Singapore.
+3. Choose Devi Nair in the **Acting as** selector. The review market switches to Thailand.
+4. Open **Unassigned**, select the claim, then click **Assign to me**.
 
 The claim moves to **Under review**, and the queue follows it into **My work**. The claimant's
 open view, officer queue and manager portfolio also refresh over SSE as claims change.
 
-**What this proves:** market isolation on assignment, the state guard that prevents a second
-pick-up, and the live channel.
+**What this proves:** newest-first queue ordering, cross-market review visibility, market isolation
+on assignment, the state guard that prevents a second pick-up, and the live channel.
 
 ### 3. Officer requests information, claimant replies
 

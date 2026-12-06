@@ -40,7 +40,11 @@ Base URL in development: `http://localhost:5080`. Swagger UI: `/swagger`. OpenAP
 ```json
 [
   { "code": "SG", "name": "Singapore", "currency": "SGD" },
-  { "code": "TH", "name": "Thailand", "currency": "THB" }
+  { "code": "MY", "name": "Malaysia", "currency": "MYR" },
+  { "code": "TH", "name": "Thailand", "currency": "THB" },
+  { "code": "HK", "name": "Hong Kong", "currency": "HKD" },
+  { "code": "ID", "name": "Indonesia", "currency": "IDR" },
+  { "code": "VN", "name": "Vietnam", "currency": "VND" }
 ]
 ```
 
@@ -81,7 +85,8 @@ Base URL in development: `http://localhost:5080`. Swagger UI: `/swagger`. OpenAP
 }
 ```
 
-Returns `201` with a claim detail. The market must match the claimant's market.
+Returns `201` with a claim detail. `marketCode` is the incident market and can differ from the
+claimant's home market; it determines the claim's currency and officer queue.
 
 ### `GET /api/claims/{claimId}`
 
@@ -107,10 +112,13 @@ Returns the updated claim detail. The claim moves back to `UnderReview`.
 
 ### `GET /api/claims`
 
-Query: `status`, `marketCode`, `assignedOfficerId`, `unassigned=true`, `take` (default 100).
+Query: `status`, `marketCode`, `assignedOfficerId`, `unassigned=true`, `take` (default 100,
+maximum 200).
 
-Returns claim summaries. Callers are expected to pass their own market; the API also rejects an
-officer acting outside their market on mutations.
+Returns claim summaries ordered by `reportedAt` descending, so the newest claims appear first.
+The market filter can be used to review any market. When `assignedOfficerId` is supplied, its
+market must match the filter. Mutations still require an officer assigned to the claim's market;
+the officer UI presents other markets as review-only.
 
 ### `POST /api/claims/{claimId}/assign`
 

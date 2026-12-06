@@ -38,6 +38,7 @@ export class OfficerView implements OnDestroy {
   protected readonly notice = signal<string | null>(null);
   protected readonly selectedId = signal<string | null>(null);
   protected readonly scope = signal<Scope>('unassigned');
+  protected readonly selectedMarket = signal(this.session.currentOfficer().marketCode);
   protected readonly statusFilter = signal<ClaimStatus | ''>('');
   protected readonly panel = signal<Panel>(null);
   protected readonly live = signal(false);
@@ -64,7 +65,16 @@ export class OfficerView implements OnDestroy {
   protected decisionOutcome: DecisionOutcome = 'Settled';
   protected decisionReason = '';
 
-  protected readonly marketCode = computed(() => this.session.currentOfficer().marketCode);
+  protected readonly homeMarketCode = computed(() => this.session.currentOfficer().marketCode);
+  protected readonly marketCode = computed(() => this.selectedMarket());
+  protected readonly markets = [
+    { code: 'SG', name: 'Singapore' },
+    { code: 'MY', name: 'Malaysia' },
+    { code: 'TH', name: 'Thailand' },
+    { code: 'HK', name: 'Hong Kong' },
+    { code: 'ID', name: 'Indonesia' },
+    { code: 'VN', name: 'Vietnam' },
+  ];
 
   protected readonly isMine = computed(
     () => this.detail()?.assignedOfficer?.id === this.session.officerId(),
@@ -103,7 +113,9 @@ export class OfficerView implements OnDestroy {
         return;
       }
 
-      const officerChanged = this.lastKey?.split('|')[0] !== this.session.officerId();
+      const isInitialLoad = this.lastKey === null;
+      const officerChanged =
+        this.lastKey !== null && this.lastKey.split('|')[0] !== this.session.officerId();
       this.lastKey = key;
 
       if (officerChanged) {
@@ -112,9 +124,12 @@ export class OfficerView implements OnDestroy {
         this.detail.set(null);
         this.panel.set(null);
         this.notice.set(null);
+        this.selectedMarket.set(this.homeMarketCode());
+        this.scope.set('unassigned');
+        return;
       }
 
-      this.loadQueue(officerChanged);
+      this.loadQueue(isInitialLoad);
     });
   }
 
@@ -124,8 +139,28 @@ export class OfficerView implements OnDestroy {
   }
 
   protected setScope(scope: Scope): void {
+    if (scope === 'mine' && this.marketCode() !== this.homeMarketCode()) {
+      return;
+    }
+
     this.scope.set(scope);
     this.panel.set(null);
+  }
+
+  protected setMarket(marketCode: string): void {
+    if (marketCode === this.marketCode()) {
+      return;
+    }
+
+    this.selectedMarket.set(marketCode);
+    this.stopWatching();
+    this.selectedId.set(null);
+    this.detail.set(null);
+    this.panel.set(null);
+
+    if (marketCode !== this.homeMarketCode()) {
+      this.scope.set('all');
+    }
   }
 
   protected setStatus(status: ClaimStatus | ''): void {

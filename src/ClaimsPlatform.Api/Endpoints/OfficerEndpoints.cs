@@ -107,7 +107,7 @@ public static class OfficerEndpoints
         }
 
         var claims = await query
-            .OrderBy(claim => claim.ReportedAt)
+            .OrderByDescending(claim => claim.ReportedAt)
             .Take(limit)
             .ToListAsync(cancellationToken);
 

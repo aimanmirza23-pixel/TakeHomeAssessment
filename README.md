@@ -68,6 +68,8 @@ claimant can choose the incident market independently of their home market; the 
 incident market's currency and is routed into that market's officer queue. Officer queues and the
 manager summary refresh over SSE when a claim is submitted or changed. The dev server proxies
 `/api` to the API, so both processes are needed for the UI.
+Officers can change the **Review market** filter to inspect other market queues; those claims are
+read-only unless the selected officer persona belongs to that market.
 
 | Endpoint | URL |
 |---|---|
@@ -124,8 +126,8 @@ Seeding is idempotent: it runs only when the database is empty. Delete `claims.d
 
 1. **Claimant** — choose Alice, submit a motor claim with Thailand as its incident market, open it,
    and confirm it appears in her list.
-2. **Officer** — choose Devi and see Alice's new claim appear in the live TH unassigned queue. Pick
-   it up and request information.
+2. **Officer** — as Chen, change **Review market** to Thailand and see Alice's new claim at the top
+   of the queue. It is read-only for Chen; choose Devi to pick it up and request information.
 3. **Claimant again** — choose Alice, answer the information request, and return to the officer
    workspace.
 4. **Officer** — assess and settle the claim.

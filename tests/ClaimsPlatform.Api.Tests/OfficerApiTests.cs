@@ -33,6 +33,20 @@ public sealed class OfficerApiTests(ClaimApiFactory factory) : IClassFixture<Cla
     }
 
     [Fact]
+    public async Task Queue_returns_the_latest_claims_first()
+    {
+        await CreateClaimAsync(market: "SG");
+
+        var claims = await Client.GetFromJsonAsync<List<ClaimSummary>>(
+            "/api/claims?marketCode=SG&unassigned=true", JsonOptions);
+
+        Assert.NotEmpty(claims!);
+        Assert.Equal(
+            claims!.OrderByDescending(claim => claim.ReportedAt).Select(claim => claim.Id),
+            claims!.Select(claim => claim.Id));
+    }
+
+    [Fact]
     public async Task Officer_can_pick_up_assess_and_settle_a_claim()
     {
         var claim = await CreateClaimAsync();
