@@ -348,7 +348,60 @@ Phase 6 — the Angular workspace with claimant, officer and manager views.
 - `ci: build and test the Angular workspace`
 
 ### Next
-Phase 7 — the demo guide, automated evidence and the final README pass.
+Phase 7 — live updates over server-sent events.
+
+---
+
+## Phase 7 — Live updates over SSE (2026-12-06)
+
+**Goal:** an open claim view reflects an officer's or claimant's change without a refresh.
+
+### What I asked the AI
+- Add `GET /api/claims/{claimId}/events` as `text/event-stream`.
+- Emit `claim-updated` after any successful mutation, plus a heartbeat.
+- Subscribe from the Angular claim views and refetch the claim on each event.
+
+### What I accepted
+- A small in-process `ClaimEventHub` with a `Channel` per subscriber, keyed by claim id.
+- Endpoints publish the claim id **after** `SaveChangesAsync`, so a subscriber can never read an
+  older state than the event implies.
+- One loop with a 15-second `WaitToReadAsync` timeout writes either queued events or a
+  `: heartbeat` comment. Single writer means SSE frames cannot interleave.
+- The Angular `ClaimsApi.watchClaim` wraps `EventSource`; components refetch their own read
+  models on the event instead of receiving a second copy of the claim shape.
+- Unknown claims return 404 before any stream headers are written.
+
+### What I challenged
+- Pushing the whole `ClaimDetail` would create two sources of truth and a second DTO to keep in
+  sync. The event carries only the id; the existing GET remains the source of truth.
+- An in-process hub is correct for one instance and wrong for a load-balanced one. That limit is
+  stated in the class comment rather than hidden.
+- The browser reports a `net::ERR_ABORTED` when the previous `EventSource` is closed on claim
+  switch. That is normal teardown, not a failed API call; the console stays clean.
+- Outbox payloads serialized enums as numbers (`"outcome":0`) while HTTP used names. Now both use
+  `JsonStringEnumConverter`, so a consumer sees `"Settled"`.
+
+### What I overrode
+- SignalR/WebSockets → SSE. One-way updates need no more, and SSE works through the dev proxy
+  with no extra handshake or client package.
+- Polling every few seconds → push with heartbeat. Polling would still require a staleness policy
+  and would multiply requests per open claim.
+
+### Verification
+- `dotnet test` — 31 passed, 0 failed, including a streaming test that assigns a claim and reads
+  `claim-updated` from the open response, and a 404 test for an unknown claim.
+- Browser: opened Alice's claim, called the assess endpoint from the page, and watched the badge
+  change from **Under review** to **Assessed** with the timeline updated and the Live chip active.
+- Screenshot captured for `docs/evidence` in Phase 8.
+
+### Commits
+- `feat(api): stream claim updates over server-sent events`
+- `feat(web): subscribe open claim views to live updates`
+- `test(api): cover the SSE stream and unknown claim`
+- `fix(events): serialize outbox enums as names`
+
+### Next
+Phase 8 — the demo guide, evidence pack and final README pass.
 
 
 

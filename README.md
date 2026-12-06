@@ -1,8 +1,9 @@
 # APAC Claims Platform
 
-Local-only claims workflow demo for a fictional six-market APAC insurer. Claimants report
-incidents and track claims; claims officers work a queue and decide outcomes; managers see
-workload and liability exposure. One Angular application serves both personas.
+Local-only claims workflow demo for a fictional APAC insurer writing business in Singapore and
+Thailand. Claimants report incidents and track claims; claims officers work a queue and decide
+outcomes; managers see workload and liability exposure. One Angular application serves all three
+personas.
 
 **Fictional data only. No authentication. Do not publicly host this application.**
 
@@ -40,8 +41,8 @@ Functional scope:
 | 4 | Officer queue, decisions, workload and exposure | done |
 | 5 | Transactional outbox and optional Kafka | done |
 | 6 | Angular claimant, officer and manager views | done |
-| 7 | Tests, demo guide and evidence pack | planned |
-| 8 | Live updates over SSE | planned |
+| 7 | Live updates over SSE | done |
+| 8 | Tests, demo guide and evidence pack | planned |
 
 ## Run locally
 
