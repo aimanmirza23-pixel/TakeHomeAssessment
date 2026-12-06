@@ -613,5 +613,25 @@ Prompt time below is the timestamp shown in the user's local timezone (UTC+08:00
 - `npx ng test --watch=false` — 2 passed.
 
 
+---
+
+## Follow-up — Assessment readiness review (2026-12-06)
+
+### Prompt log
+
+| Prompt time (UTC+08:00) | User request |
+|---|---|
+| 15:13:35.244 | Review the assessment PDF and advise on next steps, documentation and rationale for the chosen methods. |
+| 15:18:05.460 | Commit the assessment-rationale documentation to GitHub. |
+
+### What changed
+
+- Added [`docs/assessment-rationale.md`](assessment-rationale.md), mapping assessment outcomes to
+  implementation and evidence, summarizing technology choices and trade-offs, and listing final
+  preparation steps.
+- Linked the rationale from the README.
+- Flagged the SQLite/Kafka choices for a final check against any mandatory technology wording in
+  the assessment brief; documented that current screenshots predate evidence uploads.
+
 
 

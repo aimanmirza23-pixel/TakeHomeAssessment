@@ -149,6 +149,8 @@ existing database; no reset is needed. Delete `claims.db` only to reset the demo
 
 The full walkthrough, including expected failure cases, is in [`docs/demo-guide.md`](docs/demo-guide.md).
 Screenshots and recorded test output live in [`docs/evidence`](docs/evidence/README.md).
+The implementation rationale and final preparation checklist are in
+[`docs/assessment-rationale.md`](docs/assessment-rationale.md).
 
 ## Evidence upload limits
 
