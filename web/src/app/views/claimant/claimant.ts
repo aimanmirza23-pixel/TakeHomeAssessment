@@ -4,9 +4,11 @@
   computed,
   effect,
   inject,
+  OnDestroy,
   signal,
 } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
+import { Subscription } from 'rxjs';
 import { ClaimsApi } from '../../core/api';
 import { money, openInformationRequests, relativeDays, statusClass, statusLabel, typeLabel } from '../../core/format';
 import { ClaimDetail, ClaimSummary, ClaimType } from '../../core/models';
@@ -20,7 +22,7 @@ import { ClaimDetailCard } from '../../shared/claim-detail';
   styleUrl: './claimant.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ClaimantView {
+export class ClaimantView implements OnDestroy {
   protected readonly session = inject(Session);
   private readonly api = inject(ClaimsApi);
 
@@ -35,6 +37,7 @@ export class ClaimantView {
   protected readonly responding = signal(false);
   protected readonly selectedId = signal<string | null>(null);
   protected readonly responseText = signal('');
+  protected readonly live = signal(false);
 
   protected readonly money = money;
   protected readonly statusClass = statusClass;
@@ -65,6 +68,8 @@ export class ClaimantView {
   );
 
   private lastLoadedClaimant: string | null = null;
+  private liveSubscription?: Subscription;
+  private watchedId: string | null = null;
 
   constructor() {
     effect(() => {
@@ -74,11 +79,16 @@ export class ClaimantView {
       }
 
       this.lastLoadedClaimant = claimantId;
+      this.stopWatching();
       this.selectedId.set(null);
       this.detail.set(null);
       this.notice.set(null);
       this.loadClaims(claimantId, true);
     });
+  }
+
+  ngOnDestroy(): void {
+    this.stopWatching();
   }
 
   protected toggleForm(): void {
@@ -90,6 +100,7 @@ export class ClaimantView {
   protected select(claim: ClaimSummary): void {
     this.selectedId.set(claim.id);
     this.detail.set(null);
+    this.watch(claim.id);
     this.loadDetail(claim.id);
   }
 
@@ -121,6 +132,7 @@ export class ClaimantView {
           this.notice.set(`Claim ${created.referenceNumber} submitted. We will keep you posted.`);
           this.selectedId.set(created.id);
           this.detail.set(created);
+          this.watch(created.id);
           this.loadClaims(claimant.id, false);
         },
         error: (err) => {
@@ -181,8 +193,10 @@ export class ClaimantView {
     }
   }
 
-  private loadClaims(claimantId: string, autoSelect: boolean): void {
-    this.loading.set(true);
+  private loadClaims(claimantId: string, autoSelect: boolean, showSpinner = true): void {
+    if (showSpinner) {
+      this.loading.set(true);
+    }
     this.error.set(null);
 
     this.api.getClaimantClaims(claimantId).subscribe({
@@ -195,8 +209,10 @@ export class ClaimantView {
 
         if ((autoSelect || !selectionExists) && claims.length > 0) {
           this.selectedId.set(claims[0].id);
+          this.watch(claims[0].id);
           this.loadDetail(claims[0].id);
         } else if (claims.length === 0) {
+          this.stopWatching();
           this.selectedId.set(null);
           this.detail.set(null);
         }
@@ -223,8 +239,30 @@ export class ClaimantView {
     });
   }
 
-  private emptyDraft() {
-    const today = new Date();
+  private watch(claimId: string): void {
+    if (this.watchedId === claimId) {
+      return;
+    }
+
+    this.stopWatching();
+    this.watchedId = claimId;
+
+    this.liveSubscription = this.api.watchClaim(claimId).subscribe(() => {
+      this.loadDetail(claimId);
+      this.loadClaims(this.session.claimantId(), false, false);
+    });
+
+    this.live.set(true);
+  }
+
+  private stopWatching(): void {
+    this.liveSubscription?.unsubscribe();
+    this.liveSubscription = undefined;
+    this.watchedId = null;
+    this.live.set(false);
+  }
+
+  private emptyDraft() {    const today = new Date();
     const iso = new Date(today.getTime() - today.getTimezoneOffset() * 60_000)
       .toISOString()
       .slice(0, 10);

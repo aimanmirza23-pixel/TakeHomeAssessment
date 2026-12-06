@@ -7,6 +7,9 @@
     </p>
   </div>
   <div class="head-actions">
+    @if (live()) {
+      <span class="live"><span class="live-dot"></span>Live</span>
+    }
     <span class="market-chip">{{ session.currentClaimant().marketCode }} market</span>
     <button class="btn btn-primary" type="button" (click)="toggleForm()">
       {{ showForm() ? 'Close form' : '+ New claim' }}

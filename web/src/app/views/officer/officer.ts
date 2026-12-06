@@ -4,9 +4,11 @@
   computed,
   effect,
   inject,
+  OnDestroy,
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Subscription } from 'rxjs';
 import { ClaimsApi, QueueFilters } from '../../core/api';
 import { money, relativeDays, statusClass, statusLabel, typeLabel } from '../../core/format';
 import { ClaimDetail, ClaimStatus, ClaimSummary, DecisionOutcome } from '../../core/models';
@@ -23,7 +25,7 @@ type Panel = 'info' | 'assess' | 'decide' | null;
   styleUrl: './officer.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class OfficerView {
+export class OfficerView implements OnDestroy {
   protected readonly session = inject(Session);
   private readonly api = inject(ClaimsApi);
 
@@ -38,6 +40,7 @@ export class OfficerView {
   protected readonly scope = signal<Scope>('mine');
   protected readonly statusFilter = signal<ClaimStatus | ''>('');
   protected readonly panel = signal<Panel>(null);
+  protected readonly live = signal(false);
 
   protected readonly money = money;
   protected readonly statusClass = statusClass;
@@ -77,6 +80,8 @@ export class OfficerView {
   );
 
   private lastKey: string | null = null;
+  private liveSubscription?: Subscription;
+  private watchedId: string | null = null;
 
   constructor() {
     effect(() => {
@@ -95,6 +100,7 @@ export class OfficerView {
       this.lastKey = key;
 
       if (officerChanged) {
+        this.stopWatching();
         this.selectedId.set(null);
         this.detail.set(null);
         this.panel.set(null);
@@ -103,6 +109,10 @@ export class OfficerView {
 
       this.loadQueue(officerChanged);
     });
+  }
+
+  ngOnDestroy(): void {
+    this.stopWatching();
   }
 
   protected setScope(scope: Scope): void {
@@ -120,6 +130,7 @@ export class OfficerView {
     this.detail.set(null);
     this.panel.set(null);
     this.resetForms();
+    this.watch(claim.id);
     this.loadDetail(claim.id);
   }
 
@@ -204,8 +215,10 @@ export class OfficerView {
     return status === 'Settled' || status === 'Rejected';
   }
 
-  private loadQueue(autoSelect: boolean): void {
-    this.loading.set(true);
+  private loadQueue(autoSelect: boolean, showSpinner = true): void {
+    if (showSpinner) {
+      this.loading.set(true);
+    }
     this.error.set(null);
 
     const filters: QueueFilters = {
@@ -226,6 +239,7 @@ export class OfficerView {
 
         if (queue.length === 0) {
           if (autoSelect) {
+            this.stopWatching();
             this.selectedId.set(null);
             this.detail.set(null);
           }
@@ -233,8 +247,9 @@ export class OfficerView {
         }
 
         const selected = this.selectedId();
-        if ((autoSelect || !selected) && !selected) {
+        if (!selected) {
           this.selectedId.set(queue[0].id);
+          this.watch(queue[0].id);
           this.loadDetail(queue[0].id);
         }
       },
@@ -276,6 +291,7 @@ export class OfficerView {
         this.detail.set(updated);
         this.selectedId.set(updated.id);
         this.notice.set(message);
+        this.watch(updated.id);
         after?.();
 
         if (this.scope() === 'unassigned') {
@@ -291,6 +307,29 @@ export class OfficerView {
         this.error.set(this.describeError(err));
       },
     });
+  }
+
+  private watch(claimId: string): void {
+    if (this.watchedId === claimId) {
+      return;
+    }
+
+    this.stopWatching();
+    this.watchedId = claimId;
+
+    this.liveSubscription = this.api.watchClaim(claimId).subscribe(() => {
+      this.loadDetail(claimId);
+      this.loadQueue(false, false);
+    });
+
+    this.live.set(true);
+  }
+
+  private stopWatching(): void {
+    this.liveSubscription?.unsubscribe();
+    this.liveSubscription = undefined;
+    this.watchedId = null;
+    this.live.set(false);
   }
 
   private resetForms(): void {
