@@ -75,6 +75,7 @@ public sealed class Claim
 
     public decimal? AssessedAmount { get; private set; }
     public string? AssessmentNotes { get; private set; }
+    public DateTimeOffset? AssessedAt { get; private set; }
     public DecisionOutcome? Outcome { get; private set; }
     public string? DecisionReason { get; private set; }
     public DateTimeOffset? DecidedAt { get; private set; }
@@ -252,6 +253,7 @@ public sealed class Claim
 
         AssessedAmount = assessedAmount;
         AssessmentNotes = notes.Trim();
+        AssessedAt = now ?? DateTimeOffset.UtcNow;
         Status = ClaimStatus.Assessed;
         Touch(now);
         AddTimeline(

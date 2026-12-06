@@ -1,5 +1,6 @@
 using ClaimsPlatform.Api.Domain;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace ClaimsPlatform.Api.Data;
 
@@ -10,6 +11,14 @@ public sealed class ClaimsDbContext(DbContextOptions<ClaimsDbContext> options) :
     public DbSet<Officer> Officers => Set<Officer>();
 
     public DbSet<Claim> Claims => Set<Claim>();
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        // SQLite cannot order or compare DateTimeOffset natively. Storing it as an integer
+        // keeps chronological ordering and range queries working.
+        configurationBuilder.Properties<DateTimeOffset>()
+            .HaveConversion<DateTimeOffsetToBinaryConverter>();
+    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -36,6 +45,7 @@ public sealed class ClaimsDbContext(DbContextOptions<ClaimsDbContext> options) :
         {
             entity.ToTable("Claims");
             entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).ValueGeneratedNever();
             entity.Property(x => x.ReferenceNumber).IsRequired().HasMaxLength(40);
             entity.HasIndex(x => x.ReferenceNumber).IsUnique();
             entity.Property(x => x.MarketCode).IsRequired().HasMaxLength(2);
@@ -73,6 +83,7 @@ public sealed class ClaimsDbContext(DbContextOptions<ClaimsDbContext> options) :
         {
             entity.ToTable("InformationRequests");
             entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).ValueGeneratedNever();
             entity.Property(x => x.Question).IsRequired().HasMaxLength(1000);
             entity.Property(x => x.Response).HasMaxLength(2000);
             entity.Property(x => x.RequestedBy).IsRequired().HasMaxLength(120);
@@ -83,6 +94,7 @@ public sealed class ClaimsDbContext(DbContextOptions<ClaimsDbContext> options) :
         {
             entity.ToTable("ClaimTimeline");
             entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).ValueGeneratedNever();
             entity.Property(x => x.Event).IsRequired().HasMaxLength(120);
             entity.Property(x => x.Detail).HasMaxLength(2000);
             entity.Property(x => x.Actor).IsRequired().HasMaxLength(120);
