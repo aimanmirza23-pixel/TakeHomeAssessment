@@ -3,9 +3,11 @@
 ## Context
 
 Six APAC markets, motor and property claims. Claimants report incidents and need visibility.
-Officers work a shared queue and need workload. Managers need live exposure. The build is a
-five-hour vertical slice, so the architecture optimises for a defensible, runnable core rather
-than breadth.
+The incident market can differ from a claimant's home market; that market determines currency and
+the officer queue. Officers work a shared, live queue and need workload. Managers need live
+exposure. The build is a
+five-hour vertical slice, so the architecture optimises for a defensible, runnable core rather than
+breadth.
 
 ## System shape
 
@@ -28,7 +30,7 @@ Kafka is a downstream seam, not a runtime dependency.
 | `Domain` | Entities, market catalogue, lifecycle transitions, guards | nothing |
 | `Data` | EF Core context, mappings, deterministic seed | Domain |
 | `Endpoints` | HTTP surface, validation, DTO mapping, problem details | Domain, Data |
-| `Events` | Outbox entity, dispatcher, publisher abstraction | Domain, Data |
+| `Events` | Outbox entity, dispatcher, publisher abstraction, in-process SSE fan-out | Domain, Data |
 
 `Domain` contains no EF Core or ASP.NET references. Endpoints call domain operations
 (`Assign`, `RequestInformation`, `Assess`, `Decide`) instead of writing status fields directly.
@@ -120,7 +122,12 @@ map to HTTP 403. Validation failures map to HTTP 400.
 | Assess | yes | `claim.assessed` | Validation and feedback are synchronous |
 | Decide | yes | `claim.decided` | Officer needs an immediate receipt; finance/analytics are downstream |
 | Queue, workload, exposure | yes | — | Read models, computed on demand |
-| UI status updates | SSE | — | Server push without WebSocket complexity |
+| Open claim detail updates | SSE | — | Per-claim stream updates the claimant/officer detail |
+| Queue and portfolio invalidation | SSE | — | Portfolio stream refreshes officer queues and manager summaries on claim changes |
+
+Both SSE streams use the in-process event hub in this single-instance demo. Running multiple API
+instances requires a shared event backplane so every instance can deliver events to its connected
+clients.
 
 Events are written to `OutboxMessages` in the same `SaveChanges` call as the claim mutation. A
 background dispatcher publishes unpublished rows and marks them. With Kafka disabled, the

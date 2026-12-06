@@ -460,6 +460,49 @@ see the proof.
 ### Next
 Assessment complete. The build stops here at the five-hour cap.
 
+---
+
+## Follow-up — Travel-market claims and live staff workspaces (2026-12-06)
+
+These are user-directed changes after the assessment build was completed. Prompt times below
+are the timestamps shown in the user's local timezone (UTC+08:00).
+
+### Prompt log
+
+| Prompt time (UTC+08:00) | User request |
+|---|---|
+| 14:05:28 | Allow a claimant to choose a different incident market when travelling, without changing their user identity. |
+| 14:14:07 | Make new claims visible to officers and managers in real time, and let an officer assess the claim. |
+| 14:19:33 | Update the AI journal and documentation, and record when the prompts were sent. |
+
+### What changed
+
+- Added an incident-market selector for all six supported markets. The claimant's home market stays
+  unchanged; the claim's market determines its currency, reference prefix and matching officer
+  queue.
+- Added a portfolio SSE stream in addition to the existing per-claim stream. New submissions and
+  subsequent claim changes notify connected officer and manager workspaces.
+- The officer workspace opens on **Unassigned**, making incoming work visible by default. It
+  refreshes its current queue on portfolio events; assigning a claim moves the officer into **My
+  work** as before.
+- The manager summary and workload reload on each portfolio event without a blocking loading
+  screen. A Live indicator reflects the active client-side subscription.
+- Updated the demo walkthrough to demonstrate Alice submitting a Thailand incident and Devi
+  receiving, assigning and assessing it while the manager dashboard updates.
+
+### Verification
+
+- `dotnet test` — 35 passed, 0 failed, including a portfolio-stream test for a new submission.
+- `npm run build` — succeeded.
+- `npx ng test --watch=false` — 2 passed.
+- Portfolio SSE fan-out is in-process for the single-instance demo. Multi-instance hosting needs
+  a shared backplane; this limitation is documented in the architecture and API contract.
+
+### Commits
+
+- `dfa2206` — allow cross-market incident submission.
+- `c38efa1` — stream live claim activity to staff workspaces.
+
 
 
 

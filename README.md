@@ -1,9 +1,9 @@
 # APAC Claims Platform
 
-Local-only claims workflow demo for a fictional APAC insurer writing business in Singapore and
-Thailand. Claimants report incidents and track claims; claims officers work a queue and decide
-outcomes; managers see workload and liability exposure. One Angular application serves all three
-personas.
+Local-only claims workflow demo for a fictional APAC insurer writing business in six APAC markets.
+Claimants report incidents and track claims; claims officers work a live, market-specific queue
+and decide outcomes; managers see live workload and liability exposure. One Angular application
+serves all three personas.
 
 **Fictional data only. No authentication. Do not publicly host this application.**
 
@@ -28,7 +28,7 @@ Functional scope:
 | Frontend | Angular 22 standalone components + signals | Preferred by the brief; one app, three role views |
 | API contract | Code-first OpenAPI, hand-written typed Angular client | Contract-first codegen cost more time than it saved at this scale |
 | Async | Transactional outbox; optional Kafka publisher | Same-transaction durability, Kafka off by default so the app runs anywhere |
-| Real time | Server-Sent Events | One-way claim updates; simpler than WebSockets for this UI |
+| Real time | Server-Sent Events | Per-claim updates plus portfolio events for live staff queues and manager summaries |
 
 ## Build status
 
@@ -63,8 +63,11 @@ npm install
 npm start
 ```
 
-Open **http://localhost:4200** and switch between the Claimant, Officer and Manager tabs.
-The dev server proxies `/api` to the API, so both processes are needed for the UI.
+Open **http://localhost:4200** and switch between the Claimant, Officer and Manager tabs. A
+claimant can choose the incident market independently of their home market; the claim uses the
+incident market's currency and is routed into that market's officer queue. Officer queues and the
+manager summary refresh over SSE when a claim is submitted or changed. The dev server proxies
+`/api` to the API, so both processes are needed for the UI.
 
 | Endpoint | URL |
 |---|---|
@@ -119,10 +122,15 @@ Seeding is idempotent: it runs only when the database is empty. Delete `claims.d
 
 ## Manual test path
 
-1. **Claimant** — choose Alice, submit a new motor claim, open it, and confirm it appears in her list.
-2. **Officer** — choose Chen, pick up Alice's new SG claim, request information, then assess and settle it.
-3. **Claimant again** — choose Alice, open the claim, answer the information request, and read the decision receipt.
-4. **Manager** — confirm the claim count, unassigned work, and SG exposure changed.
+1. **Claimant** — choose Alice, submit a motor claim with Thailand as its incident market, open it,
+   and confirm it appears in her list.
+2. **Officer** — choose Devi and see Alice's new claim appear in the live TH unassigned queue. Pick
+   it up and request information.
+3. **Claimant again** — choose Alice, answer the information request, and return to the officer
+   workspace.
+4. **Officer** — assess and settle the claim.
+5. **Manager** — keep the dashboard open and confirm totals, unassigned work and THB exposure
+   update automatically as the claim moves through the workflow.
 
 The full walkthrough, including expected failure cases, is in [`docs/demo-guide.md`](docs/demo-guide.md).
 Screenshots and recorded test output live in [`docs/evidence`](docs/evidence/README.md).
@@ -140,7 +148,7 @@ src/ClaimsPlatform.Api/     .NET minimal API
   Domain/                   entities, market catalogue, lifecycle guards
   Data/                     EF Core context and deterministic seed data
   Endpoints/                claimant, officer, manager and demo routes
-  Events/                   outbox, dispatcher, optional Kafka publisher
+  Events/                   outbox, dispatcher, portfolio SSE hub, optional Kafka publisher
 tests/ClaimsPlatform.Api.Tests/   domain, API, outbox and SSE tests
 web/                        Angular 22 application
 docs/                       architecture, API contract, ADRs, AI journal, demo guide, evidence
