@@ -93,6 +93,9 @@ export class ClaimantView implements OnDestroy {
 
   protected toggleForm(): void {
     this.showForm.update((open) => !open);
+    if (this.showForm()) {
+      this.draft = this.emptyDraft(this.session.currentClaimant().marketCode);
+    }
     this.error.set(null);
     this.notice.set(null);
   }
@@ -118,7 +121,7 @@ export class ClaimantView implements OnDestroy {
     this.api
       .submitClaim({
         claimantId: claimant.id,
-        marketCode: claimant.marketCode,
+        marketCode: this.draft.marketCode,
         type: this.draft.type,
         incidentDate: this.draft.incidentDate,
         description: this.draft.description.trim(),
@@ -262,13 +265,15 @@ export class ClaimantView implements OnDestroy {
     this.live.set(false);
   }
 
-  private emptyDraft() {    const today = new Date();
+  private emptyDraft(marketCode = this.session.currentClaimant().marketCode) {
+    const today = new Date();
     const iso = new Date(today.getTime() - today.getTimezoneOffset() * 60_000)
       .toISOString()
       .slice(0, 10);
 
     return {
       type: 'Motor' as ClaimType,
+      marketCode,
       incidentDate: iso,
       description: '',
       estimatedLiability: 1500,

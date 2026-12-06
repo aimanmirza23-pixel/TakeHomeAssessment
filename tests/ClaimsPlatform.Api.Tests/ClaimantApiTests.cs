@@ -50,19 +50,23 @@ public sealed class ClaimantApiTests(ClaimApiFactory factory) : IClassFixture<Cl
     }
 
     [Fact]
-    public async Task Submission_is_rejected_when_market_does_not_match_the_claimant()
+    public async Task Claimant_can_submit_a_claim_for_an_incident_in_another_market()
     {
         var request = new SubmitClaimRequest(
             DemoData.AliceId,
             "TH",
             ClaimType.Motor,
             new DateOnly(2026, 11, 29),
-            "Market mismatch should be rejected.",
+            "Travel incident in Thailand.",
             1000m);
 
         var response = await Client.PostAsJsonAsync("/api/claims", request, JsonOptions);
 
-        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var created = await response.Content.ReadFromJsonAsync<ClaimDetail>(JsonOptions);
+        Assert.Equal("TH", created!.MarketCode);
+        Assert.Equal("THB", created.Currency);
+        Assert.StartsWith("CLM-TH-", created.ReferenceNumber);
     }
 
     [Fact]

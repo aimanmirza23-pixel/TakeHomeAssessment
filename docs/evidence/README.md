@@ -24,7 +24,7 @@ See [`test-results.txt`](test-results.txt) for the recorded output.
 | Suite | Tests | Covers |
 |---|---|---|
 | Domain lifecycle | 14 | submit, assign, request/provide information, assess, decide, guards, terminal state |
-| Claimant API | 6 | submit/track/list, list scoping, market mismatch, ownership, 404 |
+| Claimant API | 6 | submit/track/list, cross-market travel incidents, list scoping, ownership, 404 |
 | Officer and manager API | 7 | filters, assignment conflicts, cross-market guard, assess-before-pickup, workload, exposure |
 | Outbox | 2 | event staged in the same transaction, dispatcher marks rows published |
 | Live updates | 2 | `claim-updated` pushed over SSE, unknown claim returns 404 |

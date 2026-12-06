@@ -70,10 +70,12 @@ The header persona selector uses these identities. Selection is remembered in `l
 
 1. Open **http://localhost:4200/claimant**. Alice is selected by default.
 2. Click **+ New claim**.
-3. Enter incident date `2026-12-01`, a short description, and an estimated liability of `2750`.
-4. Submit. The new claim appears at the top of the list with status **Submitted**, a generated
+3. Keep **Singapore** as the incident market, or choose another market such as **Thailand** to
+   demonstrate a claim filed while travelling.
+4. Enter incident date `2026-12-01`, a short description, and an estimated liability of `2750`.
+5. Submit. The new claim appears at the top of the list with status **Submitted**, a generated
    reference such as `CLM-SG-20261206-A42EA4`, and a confirmation message.
-5. Click the claim. The detail panel shows the description, reserve amount and first timeline
+6. Click the claim. The detail panel shows the description, reserve amount and first timeline
    entry.
 
 **What this proves:** market-scoped submission, reference generation, reserve calculation, a
@@ -162,7 +164,7 @@ request and response shapes.
 
 | Attempt | Result |
 |---|---|
-| Submit with Alice's id but market `TH` | `403 market mismatch` |
+| Submit with an unknown incident market | `400 unknown market` |
 | Another claimant answers Bob's request | `403` |
 | Assign a claim twice | `409` |
 | Devi (TH) picks up an SG claim | `403` |

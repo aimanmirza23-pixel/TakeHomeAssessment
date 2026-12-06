@@ -89,6 +89,7 @@ public sealed class Claim
 
     public static Claim Create(
         Claimant claimant,
+        string marketCode,
         ClaimType type,
         DateOnly incidentDate,
         string description,
@@ -96,8 +97,8 @@ public sealed class Claim
         DateTimeOffset? reportedAt = null,
         Guid? id = null)
     {
-        var market = MarketCatalog.Find(claimant.MarketCode)
-                     ?? throw new DomainException($"Unknown market '{claimant.MarketCode}'.", 400);
+        var market = MarketCatalog.Find(marketCode)
+                     ?? throw new DomainException($"Unknown market '{marketCode}'.", 400);
 
         if (string.IsNullOrWhiteSpace(description))
         {

@@ -87,6 +87,7 @@ public static class DemoData
 
         var submitted = Claim.Create(
             alice,
+            "SG",
             ClaimType.Motor,
             new DateOnly(2026, 11, 27),
             "Rear-ended at a traffic light on Orchard Road. Bumper and boot damaged.",
@@ -97,6 +98,7 @@ public static class DemoData
 
         var underReview = Claim.Create(
             alice,
+            "SG",
             ClaimType.Property,
             new DateOnly(2026, 11, 24),
             "Water damage to the kitchen ceiling after a pipe burst.",
@@ -108,6 +110,7 @@ public static class DemoData
 
         var awaitingInformation = Claim.Create(
             bob,
+            "TH",
             ClaimType.Motor,
             new DateOnly(2026, 11, 29),
             "Front bumper and headlight damage after a collision in heavy rain.",
@@ -123,6 +126,7 @@ public static class DemoData
 
         var assessed = Claim.Create(
             bob,
+            "TH",
             ClaimType.Property,
             new DateOnly(2026, 11, 20),
             "Storm damage to roof tiles and ceiling panel in the guest room.",
@@ -139,6 +143,7 @@ public static class DemoData
 
         var settled = Claim.Create(
             alice,
+            "SG",
             ClaimType.Motor,
             new DateOnly(2026, 11, 16),
             "Windscreen cracked by road debris on the expressway.",
@@ -160,6 +165,7 @@ public static class DemoData
 
         var rejected = Claim.Create(
             carol,
+            "SG",
             ClaimType.Property,
             new DateOnly(2026, 11, 12),
             "Damage to a garden fence reported three weeks after the storm.",

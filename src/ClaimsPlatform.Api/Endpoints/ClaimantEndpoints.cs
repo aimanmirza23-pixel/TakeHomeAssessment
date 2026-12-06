@@ -52,14 +52,9 @@ public static class ClaimantEndpoints
                 "No claimant exists with that id.");
         }
 
-        if (!string.Equals(claimant.MarketCode, request.MarketCode, StringComparison.OrdinalIgnoreCase))
-        {
-            return ClaimEndpointHelpers.Problem(StatusCodes.Status403Forbidden, "Market mismatch",
-                $"{claimant.Name} belongs to {claimant.MarketCode}, not {request.MarketCode}.");
-        }
-
         var claim = Claim.Create(
             claimant,
+            request.MarketCode,
             request.Type,
             request.IncidentDate,
             request.Description,

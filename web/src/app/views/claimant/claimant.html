@@ -64,6 +64,19 @@
           </div>
 
           <div class="field">
+            <label for="incident-market">Incident market</label>
+            <select id="incident-market" name="marketCode" [(ngModel)]="draft.marketCode">
+              <option value="SG">Singapore (SGD)</option>
+              <option value="MY">Malaysia (MYR)</option>
+              <option value="TH">Thailand (THB)</option>
+              <option value="HK">Hong Kong (HKD)</option>
+              <option value="ID">Indonesia (IDR)</option>
+              <option value="VN">Vietnam (VND)</option>
+            </select>
+            <span class="field-hint">Where the incident happened</span>
+          </div>
+
+          <div class="field">
             <label for="incident-date">Incident date</label>
             <input
               id="incident-date"
@@ -98,7 +111,7 @@
               step="50"
               [(ngModel)]="draft.estimatedLiability"
             />
-            <span class="field-hint">In {{ session.currentClaimant().marketCode === 'SG' ? 'SGD' : 'THB' }}</span>
+            <span class="field-hint">In {{ draft.marketCode === 'SG' ? 'SGD' : draft.marketCode === 'MY' ? 'MYR' : draft.marketCode === 'TH' ? 'THB' : draft.marketCode === 'HK' ? 'HKD' : draft.marketCode === 'ID' ? 'IDR' : 'VND' }}</span>
           </div>
 
           <div class="form-actions span-2">

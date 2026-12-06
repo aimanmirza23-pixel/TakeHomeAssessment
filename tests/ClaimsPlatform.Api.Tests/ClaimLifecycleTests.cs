@@ -205,6 +205,7 @@ public sealed class ClaimLifecycleTests
     private static Claim NewClaim(Claimant? claimant = null) =>
         Claim.Create(
             claimant ?? NewClaimant(),
+            "SG",
             ClaimType.Motor,
             new DateOnly(2026, 11, 1),
             "Test incident",
