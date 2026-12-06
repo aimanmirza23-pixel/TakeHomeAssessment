@@ -7,6 +7,8 @@ Written as the work happened, not retrofitted.
 
 ## Phase 0 — Reframe, reset, and lock decisions (2026-12-06)
 
+**Assessment start:** 12:21 MYT (UTC+08:00), 2026-12-06.
+
 **Goal:** turn an underspecified five-hour brief into a scoped build with decisions that can be
 defended, and start a clean history that shows the process.
 
