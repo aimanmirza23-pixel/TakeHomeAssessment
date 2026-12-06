@@ -1,0 +1,168 @@
+# Demo guide
+
+A ten-minute walkthrough of the claimant, officer and manager workspaces. Everything is seeded
+locally with fictional data; there is no login and no external service.
+
+## Prerequisites
+
+- .NET 10 SDK
+- Node 24
+
+## Start
+
+Terminal 1 — API:
+
+```powershell
+cd src/ClaimsPlatform.Api
+dotnet run
+```
+
+Terminal 2 — UI:
+
+```powershell
+cd web
+npm install
+npm start
+```
+
+| Surface | URL |
+|---|---|
+| Web app | http://localhost:4200 |
+| Swagger UI | http://localhost:5080/swagger |
+| Health | http://localhost:5080/health |
+
+Reset the demo at any time: stop the API, delete `src/ClaimsPlatform.Api/claims.db`, and start it
+again. The seeder recreates the six claims below.
+
+## Fixed identities
+
+| Persona | ID | Role | Market |
+|---|---|---|---|
+| Alice Tan | `11111111-1111-1111-1111-111111111001` | Claimant | SG |
+| Bob Lim | `22222222-2222-2222-2222-222222222002` | Claimant | TH |
+| Carol Wong | `66666666-6666-6666-6666-666666666006` | Claimant | SG |
+| Chen Wei | `33333333-3333-3333-3333-333333333003` | Officer | SG |
+| Devi Nair | `44444444-4444-4444-4444-444444444004` | Officer | TH |
+| Lin Zhao | `55555555-5555-5555-5555-555555555005` | Manager | All |
+
+The header persona selector uses these identities. Selection is remembered in `localStorage`.
+
+## Seeded claims
+
+| Claim | Claimant | Market | Type | State | Officer |
+|---|---|---|---|---|---|
+| `aaaaaaaa-0000-0000-0000-000000000001` | Alice | SG | Motor | Submitted | — |
+| `aaaaaaaa-0000-0000-0000-000000000002` | Alice | SG | Property | Under review | Chen |
+| `aaaaaaaa-0000-0000-0000-000000000003` | Bob | TH | Motor | Information needed | Devi |
+| `aaaaaaaa-0000-0000-0000-000000000004` | Bob | TH | Property | Assessed | Devi |
+| `aaaaaaaa-0000-0000-0000-000000000005` | Alice | SG | Motor | Settled | Chen |
+| `aaaaaaaa-0000-0000-0000-000000000006` | Carol | SG | Property | Rejected | Chen |
+
+## Walkthrough
+
+### 1. Claimant submits a claim
+
+1. Open **http://localhost:4200/claimant**. Alice is selected by default.
+2. Click **+ New claim**.
+3. Enter incident date `2026-12-01`, a short description, and an estimated liability of `2750`.
+4. Submit. The new claim appears at the top of the list with status **Submitted**, a generated
+   reference such as `CLM-SG-20261206-A42EA4`, and a confirmation message.
+5. Click the claim. The detail panel shows the description, reserve amount and first timeline
+   entry.
+
+**What this proves:** market-scoped submission, reference generation, reserve calculation, a
+transactional outbox row, and the claimant's own list.
+
+### 2. Officer picks the claim up
+
+1. Switch to the **Officer** tab. Chen Wei is selected.
+2. Open **Unassigned**. The claim from step 1 is there.
+3. Select it and click **Assign to me**.
+
+The claim moves to **Under review**, and the queue follows it into **My work**. The claimant's
+open view updates immediately over SSE.
+
+**What this proves:** market isolation on assignment, the state guard that prevents a second
+pick-up, and the live channel.
+
+### 3. Officer requests information, claimant replies
+
+1. With the claim open as Chen, click **Request information**.
+2. Ask for a repair quote and photos, then send.
+3. Switch to **Claimant** and choose Bob Lim. Open the claim marked **Information needed**.
+4. Type a response and click **Send response**.
+
+The claim returns to **Under review**, and both timelines record the exchange.
+
+**What this proves:** the information-request sub-entity, ownership checks (another claimant gets
+403), state transitions, and readable history.
+
+### 4. Officer assesses and decides
+
+1. Back as Chen, open the claim. Click **Record assessment**.
+2. Enter `2500` and a note, then save. The claim becomes **Assessed**.
+3. Click **Record decision**, choose **Settle**, add a reason, and submit.
+4. As Alice, reopen the claim. The decision receipt shows the amount, reason and decision time.
+
+**What this proves:** assessment requires the assigned officer; a decision requires an
+assessment; settlement is terminal; the claimant sees the outcome.
+
+### 5. Manager reads the book
+
+1. Open the **Manager** tab.
+2. Read total/open/unassigned counts, status mix, exposure by market and currency, and officer
+   workload.
+3. Refresh after a decision and watch the settled count and exposure change.
+
+SGD and THB are reported separately. Unlike currencies are never added together.
+
+### 6. Live update in two windows
+
+1. Open Alice's claim `aaaaaaaa-0000-0000-0000-000000000002` in a claimant window. The **Live**
+   chip appears.
+2. In an officer window, record an assessment on the same claim.
+3. The claimant window changes to **Assessed** without a refresh, and the assessment appears in
+   the timeline.
+
+The browser may report an aborted `/events` request when you switch to another claim. That is the
+previous `EventSource` closing, not a failed API call.
+
+## Swagger and curl
+
+Swagger exposes every endpoint with example schemas. Useful calls for manual checks:
+
+```powershell
+# Any claim, full detail
+curl.exe -s http://localhost:5080/api/claims/aaaaaaaa-0000-0000-0000-000000000003
+
+# Alice's claims
+curl.exe -s http://localhost:5080/api/claimants/11111111-1111-1111-1111-111111111001/claims
+
+# SG queue, unassigned only
+curl.exe -s "http://localhost:5080/api/claims?marketCode=SG&unassigned=true"
+
+# Workload and portfolio
+curl.exe -s http://localhost:5080/api/workload
+curl.exe -s http://localhost:5080/api/manager/summary
+
+# Live stream (leave running, then change the claim from Swagger or another shell)
+curl.exe -N http://localhost:5080/api/claims/aaaaaaaa-0000-0000-0000-000000000002/events
+```
+
+For POST bodies, use Swagger or the typed forms in the UI. `docs/api-contract.md` has the full
+request and response shapes.
+
+## Expected failure cases
+
+| Attempt | Result |
+|---|---|
+| Submit with Alice's id but market `TH` | `403 market mismatch` |
+| Another claimant answers Bob's request | `403` |
+| Assign a claim twice | `409` |
+| Devi (TH) picks up an SG claim | `403` |
+| Assess before assignment | `409` |
+| Unknown claim id | `404` |
+
+## Evidence
+
+See [`docs/evidence`](evidence/README.md) for screenshots and recorded test output.

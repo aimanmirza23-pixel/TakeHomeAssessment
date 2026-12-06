@@ -1,0 +1,149 @@
+﻿APAC Claims Platform - verification run
+Date: 2026-12-06 13:20 +08:00
+
+== Environment ==
+dotnet 10.0.404
+node v24.16.0
+npm 11.17.0
+
+== dotnet test ==
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  ClaimsPlatform.Api -> C:\Users\Acer\Downloads\Claim-platform\src\ClaimsPlatform.Api\bin\Debug\net10.0\ClaimsPlatform.Api.dll
+  ClaimsPlatform.Api.Tests -> C:\Users\Acer\Downloads\Claim-platform\tests\ClaimsPlatform.Api.Tests\bin\Debug\net10.0\ClaimsPlatform.Api.Tests.dll
+Test run for C:\Users\Acer\Downloads\Claim-platform\tests\ClaimsPlatform.Api.Tests\bin\Debug\net10.0\ClaimsPlatform.Api.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.15]   Discovering: ClaimsPlatform.Api.Tests
+[xUnit.net 00:00:00.21]   Discovered:  ClaimsPlatform.Api.Tests
+[xUnit.net 00:00:00.25]   Starting:    ClaimsPlatform.Api.Tests
+  Passed ClaimsPlatform.Api.Tests.ClaimLifecycleTests.Officer_from_another_market_cannot_assign_a_claim [28 ms]
+  Passed ClaimsPlatform.Api.Tests.ClaimLifecycleTests.Assigned_claim_can_be_assessed_and_settled [20 ms]
+  Passed ClaimsPlatform.Api.Tests.ClaimLifecycleTests.Information_round_trip_returns_the_claim_to_under_review [11 ms]
+  Passed ClaimsPlatform.Api.Tests.ClaimLifecycleTests.Only_one_information_request_can_be_open_at_a_time [1 ms]
+  Passed ClaimsPlatform.Api.Tests.ClaimLifecycleTests.Assigned_claim_can_be_rejected_after_assessment [< 1 ms]
+  Passed ClaimsPlatform.Api.Tests.ClaimLifecycleTests.Claimant_from_another_household_cannot_answer_an_information_request [< 1 ms]
+  Passed ClaimsPlatform.Api.Tests.ClaimLifecycleTests.Only_the_assigned_officer_can_request_information [< 1 ms]
+  Passed ClaimsPlatform.Api.Tests.ClaimLifecycleTests.Submitted_claim_can_be_assigned_and_moves_to_under_review [5 ms]
+  Passed ClaimsPlatform.Api.Tests.ClaimLifecycleTests.Claim_cannot_be_assessed_before_assignment [< 1 ms]
+  Passed ClaimsPlatform.Api.Tests.ClaimLifecycleTests.A_different_officer_cannot_assess_the_claim [3 ms]
+  Passed ClaimsPlatform.Api.Tests.ClaimLifecycleTests.A_settled_claim_is_terminal [1 ms]
+  Passed ClaimsPlatform.Api.Tests.ClaimLifecycleTests.Claim_cannot_be_decided_before_assessment [< 1 ms]
+  Passed ClaimsPlatform.Api.Tests.ClaimLifecycleTests.Claim_reference_contains_market_and_is_unique_per_claim [4 ms]
+  Passed ClaimsPlatform.Api.Tests.ClaimLifecycleTests.Manager_cannot_be_assigned_as_an_officer [< 1 ms]
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\Acer\Downloads\Claim-platform\src\ClaimsPlatform.Api
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\Acer\Downloads\Claim-platform\src\ClaimsPlatform.Api
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\Acer\Downloads\Claim-platform\src\ClaimsPlatform.Api
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\Acer\Downloads\Claim-platform\src\ClaimsPlatform.Api
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\Acer\Downloads\Claim-platform\src\ClaimsPlatform.Api
+  Passed ClaimsPlatform.Api.Tests.HealthTests.Markets_endpoint_lists_six_apac_markets [3 s]
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+info: ClaimsPlatform.Api.Middleware.DomainExceptionHandler[0]
+      Domain rule rejected POST /api/claims/aaaaaaaa-0000-0000-0000-000000000003/information-responses: This claimant does not own the claim.
+  Passed ClaimsPlatform.Api.Tests.HealthTests.Demo_identities_are_seeded [51 ms]
+  Passed ClaimsPlatform.Api.Tests.HealthTests.Health_endpoint_reports_ready [13 ms]
+  Passed ClaimsPlatform.Api.Tests.OfficerApiTests.Workload_lists_officers_and_unassigned_work [3 s]
+  Passed ClaimsPlatform.Api.Tests.OfficerApiTests.Manager_summary_groups_exposure_by_market_and_currency [102 ms]
+  Passed ClaimsPlatform.Api.Tests.ClaimantApiTests.Unknown_claim_returns_not_found [3 s]
+  Passed ClaimsPlatform.Api.Tests.ClaimantApiTests.Submission_is_rejected_when_market_does_not_match_the_claimant [11 ms]
+  Passed ClaimsPlatform.Api.Tests.ClaimEventTests.Stream_emits_claim_updated_when_the_claim_changes [3 s]
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+info: ClaimsPlatform.Api.Middleware.DomainExceptionHandler[0]
+      Domain rule rejected POST /api/claims/5af259c3-72a8-466d-9767-81ceb79d4b28/assign: Devi Nair works in TH; this claim belongs to SG.
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+info: ClaimsPlatform.Api.Middleware.DomainExceptionHandler[0]
+      Domain rule rejected POST /api/claims/efc34ccf-654d-444e-a39d-1bc23360753b/assess: Assign the claim to an officer first.
+info: ClaimsPlatform.Api.Middleware.DomainExceptionHandler[0]
+      Domain rule rejected POST /api/claims/8854013e-b898-4def-8fcd-c491cd2e0d8b/assign: Only a submitted claim can be picked up.
+  Passed ClaimsPlatform.Api.Tests.ClaimantApiTests.Another_claimant_cannot_answer_the_information_request [51 ms]
+  Passed ClaimsPlatform.Api.Tests.ClaimEventTests.Stream_returns_not_found_for_an_unknown_claim [11 ms]
+  Passed ClaimsPlatform.Api.Tests.ClaimantApiTests.Claimant_can_answer_an_information_request [35 ms]
+  Passed ClaimsPlatform.Api.Tests.OfficerApiTests.Officer_can_pick_up_assess_and_settle_a_claim [161 ms]
+  Passed ClaimsPlatform.Api.Tests.ClaimantApiTests.Claimant_list_is_scoped_to_that_claimant [42 ms]
+  Passed ClaimsPlatform.Api.Tests.OfficerApiTests.Officer_from_another_market_cannot_pick_up_the_claim [20 ms]
+  Passed ClaimsPlatform.Api.Tests.ClaimantApiTests.Claimant_can_submit_and_track_a_claim [16 ms]
+  Passed ClaimsPlatform.Api.Tests.OfficerApiTests.Claim_cannot_be_assessed_before_it_is_picked_up [19 ms]
+  Passed ClaimsPlatform.Api.Tests.OfficerApiTests.A_claim_cannot_be_picked_up_twice [17 ms]
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+info: ClaimsPlatform.Api.Events.LoggingEventPublisher[0]
+      Outbox event claim.submitted 639ffa14-33c7-4cb3-ae7e-dc8afdd60d32 at 12/06/2026 05:20:57 +00:00: {"claimId":"14361138-d4e3-4ff1-a0c8-eb1d9274f6b8","referenceNumber":"CLM-SG-20261206-74F6B8","marketCode":"SG"}
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+[xUnit.net 00:00:05.22]   Finished:    ClaimsPlatform.Api.Tests
+  Passed ClaimsPlatform.Api.Tests.OfficerApiTests.Queue_filters_by_market_and_unassigned_state [53 ms]
+  Passed ClaimsPlatform.Api.Tests.OutboxTests.Dispatcher_marks_pending_events_as_published [4 s]
+  Passed ClaimsPlatform.Api.Tests.OutboxTests.Submitting_a_claim_stages_an_event_in_the_same_transaction [21 ms]
+
+Test Run Successful.
+Total tests: 34
+     Passed: 34
+ Total time: 5.9768 Seconds
+
+== npm run build (web) ==
+
+> claims-web@0.0.0 build
+> ng build
+
+ÔØ» Building...
+Ô£ö Building...
+Initial chunk files | Names         |  Raw size | Estimated transfer size
+main-3S3KD7UZ.js    | main          | 282.63 kB |                76.15 kB
+styles-4CC6AVXX.css | styles        |   7.22 kB |                 1.93 kB
+
+                    | Initial total | 289.85 kB |                78.08 kB
+
+Lazy chunk files    | Names         |  Raw size | Estimated transfer size
+chunk-7cUXLXyM.js   | -             |  53.59 kB |                12.02 kB
+chunk-B_hqh_rm.js   | officer       |  20.67 kB |                 5.34 kB
+chunk-BGrvf28Z.js   | claimant      |  15.33 kB |                 4.40 kB
+chunk-Bbxv9sLQ.js   | manager       |  11.85 kB |                 3.50 kB
+chunk-Dhxnz1j_.js   | -             |   2.74 kB |               874 bytes
+
+Application bundle generation complete. [4.667 seconds] - 2026-12-06T05:21:06.200Z
+
+Output location: C:\Users\Acer\Downloads\Claim-platform\web\dist\claims-web
+
+
+== npx ng test --watch=false (web) ==
+ÔØ» Building...
+Ô£ö Building...
+Application bundle generation complete. [2.693 seconds] - 2026-12-06T05:21:12.906Z
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mC:/Users/Acer/Downloads/Claim-platform/web[39m
+
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m   Start at [22m 13:21:13
+[2m   Duration [22m 3.25s[2m (environment 69%, setup 22%, tests 4%, import 3%, transform 2%, worker 1%)[22m
+

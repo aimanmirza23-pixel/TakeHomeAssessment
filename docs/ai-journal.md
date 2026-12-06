@@ -403,6 +403,63 @@ Phase 7 — live updates over server-sent events.
 ### Next
 Phase 8 — the demo guide, evidence pack and final README pass.
 
+---
+
+## Phase 8 — Demo guide, evidence and final pass (2026-12-06)
+
+**Goal:** make the build reviewable without a walkthrough from me: start it, follow the script,
+see the proof.
+
+### What I asked the AI
+- Write a ten-minute demo guide covering every persona and the failure cases.
+- Capture screenshots of each workspace, Swagger and a live update.
+- Record the exact test and build output as a file in the repository.
+- Do a final README pass and close out the status table.
+
+### What I accepted
+- `docs/demo-guide.md` with fixed identities, seeded claim table, six numbered scenarios and a
+  table of expected failures (403/409/404), plus curl examples.
+- `docs/evidence/` with six 1440×1000 screenshots and `test-results.txt` captured from a real run.
+- `docs/evidence/README.md` indexes each screenshot and maps test suites to what they cover.
+- Three more tests while closing gaps: settled claims are terminal, only the assigned officer can
+  request information, and a claimant list never includes another claimant's claim. Total is now
+  **34 API/integration tests + 2 Angular tests**.
+- Swagger now has a product title and description instead of the default document title.
+- The officer queue prefers an actionable (non-closed) claim when it first loads, so the detail
+  pane is useful immediately instead of showing a settled claim at the top.
+
+### What I challenged
+- A screenshot of a page is weak evidence on its own. The guide pairs each screen with the state
+  transition it demonstrates and the guard it exercises.
+- Capturing the evidence once by hand goes stale. `test-results.txt` is generated from the same
+  commands a reviewer runs, and the README points at both suites.
+- The first officer screenshot selected the first row by list order, which could be a settled
+  claim. Selection now prefers an open claim; the queue order stays newest-first.
+
+### What I overrode
+- A generated PDF or slide deck → Markdown plus screenshots. It diffs, links and stays current.
+- Browser-driven end-to-end tests for every scenario → API integration tests plus a scripted
+  manual browser pass. The cost of a stable Playwright suite was not justified for a take-home,
+  and the manual pass is recorded with screenshots.
+
+### Verification
+- `dotnet test` — 34 passed, 0 failed.
+- `npm run build` — production bundle succeeds with lazy chunks per view.
+- `npx ng test --watch=false` — 2 tests pass.
+- Browser pass at 1440×1000 for claimant (including an open information request), officer queue,
+  manager dashboard, Swagger, and a live SSE update.
+- Console errors: 0. The only failed requests are aborted `/events` streams from closing an
+  `EventSource`, documented in the guide.
+
+### Commits
+- `test(api): cover terminal decisions, request ownership and claimant scoping`
+- `feat(web): prefer an actionable claim when the officer queue loads`
+- `docs: add demo guide, evidence pack and final README pass`
+- `docs(api): describe the OpenAPI document`
+
+### Next
+Assessment complete. The build stops here at the five-hour cap.
+
 
 
 

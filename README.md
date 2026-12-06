@@ -42,7 +42,7 @@ Functional scope:
 | 5 | Transactional outbox and optional Kafka | done |
 | 6 | Angular claimant, officer and manager views | done |
 | 7 | Live updates over SSE | done |
-| 8 | Tests, demo guide and evidence pack | planned |
+| 8 | Tests, demo guide and evidence pack | done |
 
 ## Run locally
 
@@ -124,7 +124,8 @@ Seeding is idempotent: it runs only when the database is empty. Delete `claims.d
 3. **Claimant again** — choose Alice, open the claim, answer the information request, and read the decision receipt.
 4. **Manager** — confirm the claim count, unassigned work, and SG exposure changed.
 
-Exact requests and expected responses are in `docs/demo.md` (finalised in Phase 7).
+The full walkthrough, including expected failure cases, is in [`docs/demo-guide.md`](docs/demo-guide.md).
+Screenshots and recorded test output live in [`docs/evidence`](docs/evidence/README.md).
 
 ## Deliberately out of scope
 
@@ -140,7 +141,7 @@ src/ClaimsPlatform.Api/     .NET minimal API
   Data/                     EF Core context and deterministic seed data
   Endpoints/                claimant, officer, manager and demo routes
   Events/                   outbox, dispatcher, optional Kafka publisher
-tests/ClaimsPlatform.Api.Tests/   domain, API and end-to-end tests
-frontend/                   Angular 22 application
-docs/                       architecture, API contract, ADRs, AI journal, demo guide
+tests/ClaimsPlatform.Api.Tests/   domain, API, outbox and SSE tests
+web/                        Angular 22 application
+docs/                       architecture, API contract, ADRs, AI journal, demo guide, evidence
 ```
