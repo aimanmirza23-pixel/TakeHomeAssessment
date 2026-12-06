@@ -1,0 +1,158 @@
+# Architecture
+
+## Context
+
+Six APAC markets, motor and property claims. Claimants report incidents and need visibility.
+Officers work a shared queue and need workload. Managers need live exposure. The build is a
+five-hour vertical slice, so the architecture optimises for a defensible, runnable core rather
+than breadth.
+
+## System shape
+
+```mermaid
+flowchart LR
+    B[Angular 22 app<br/>claimant / officer / manager] -->|REST JSON| A[.NET 10 minimal API]
+    A -->|EF Core| D[(SQLite claims.db)]
+    A -->|same transaction| O[(outbox)]
+    O -.->|dispatcher, optional| K[[Kafka]]
+    A -->|SSE| B
+```
+
+One deployable API and one database. The Angular app proxies `/api` to the API in development.
+Kafka is a downstream seam, not a runtime dependency.
+
+## Modules
+
+| Folder | Responsibility | Depends on |
+|---|---|---|
+| `Domain` | Entities, market catalogue, lifecycle transitions, guards | nothing |
+| `Data` | EF Core context, mappings, deterministic seed | Domain |
+| `Endpoints` | HTTP surface, validation, DTO mapping, problem details | Domain, Data |
+| `Events` | Outbox entity, dispatcher, publisher abstraction | Domain, Data |
+
+`Domain` contains no EF Core or ASP.NET references. Endpoints call domain operations
+(`Assign`, `RequestInformation`, `Assess`, `Decide`) instead of writing status fields directly.
+
+## Domain model
+
+```mermaid
+erDiagram
+    CLAIMANT ||--o{ CLAIM : submits
+    OFFICER ||--o{ CLAIM : handles
+    CLAIM ||--o{ INFORMATION_REQUEST : has
+    CLAIM ||--o{ TIMELINE_ENTRY : records
+    CLAIM ||--o{ OUTBOX_MESSAGE : emits
+
+    CLAIM {
+        guid id PK
+        string referenceNumber
+        guid claimantId FK
+        guid assignedOfficerId FK
+        string marketCode
+        string currency
+        string type
+        string status
+        date incidentDate
+        string description
+        decimal estimatedLiability
+        decimal reserveAmount
+        decimal assessedAmount
+        string outcome
+        datetime reportedAt
+        datetime decidedAt
+        int version
+    }
+    INFORMATION_REQUEST {
+        guid id PK
+        guid claimId FK
+        string question
+        string response
+        datetime requestedAt
+        datetime respondedAt
+    }
+    TIMELINE_ENTRY {
+        guid id PK
+        guid claimId FK
+        string event
+        string detail
+        string actor
+        datetime at
+    }
+```
+
+Officers and managers are staff records. A manager has no market restriction; an officer is
+bound to one market.
+
+## Claim lifecycle
+
+```mermaid
+stateDiagram-v2
+    [*] --> Submitted : claimant submits
+    Submitted --> UnderReview : officer assigns
+    Submitted --> InformationRequested : officer requests info
+    UnderReview --> InformationRequested : officer requests info
+    InformationRequested --> UnderReview : claimant responds
+    UnderReview --> Assessed : officer assesses
+    Assessed --> Settled : officer settles
+    Assessed --> Rejected : officer rejects
+    Settled --> [*]
+    Rejected --> [*]
+```
+
+| From | Action | To | Guards |
+|---|---|---|---|
+| Submitted | assign | UnderReview | officer exists; officer market matches claim market; claim unassigned |
+| Submitted, UnderReview | request information | InformationRequested | actor is the assigned officer; question non-empty; no open request |
+| InformationRequested | respond | UnderReview | claimant owns the claim; request is open; response non-empty |
+| UnderReview | assess | Assessed | actor is the assigned officer; amount ≥ 0; notes required |
+| Assessed | decide | Settled / Rejected | actor is the assigned officer; reason required; amount present |
+
+Illegal transitions raise `DomainException`, mapped to HTTP 409. Market or ownership violations
+map to HTTP 403. Validation failures map to HTTP 400.
+
+## Synchronous vs event-driven
+
+| Operation | REST | Event | Why |
+|---|---|---|---|
+| Submit claim | yes | `claim.submitted` | Caller needs the reference number now |
+| Assign claim | yes | `claim.assigned` | Caller needs conflict-or-success now |
+| Request / provide information | yes | yes | State change is immediate; downstream may care |
+| Assess | yes | `claim.assessed` | Validation and feedback are synchronous |
+| Decide | yes | `claim.decided` | Officer needs an immediate receipt; finance/analytics are downstream |
+| Queue, workload, exposure | yes | — | Read models, computed on demand |
+| UI status updates | SSE | — | Server push without WebSocket complexity |
+
+Events are written to `OutboxMessages` in the same `SaveChanges` call as the claim mutation. A
+background dispatcher publishes unpublished rows and marks them. With Kafka disabled, the
+logging publisher records the event and the row is still marked published, so the outbox path is
+exercised on every run.
+
+## Market isolation
+
+- A claim's market must equal its claimant's market.
+- An officer may only see and act on claims in their own market.
+- A manager may read across markets.
+- Exposure is grouped by market **and currency**; unlike currencies are never summed.
+
+This is logical isolation enforced in the API, not database row-level security. Stated as a
+known limitation in ADR 004.
+
+## Persistence and concurrency
+
+- SQLite file `claims.db` beside the API, created with `EnsureCreated` for the demo.
+- Seed data runs only when the database is empty, so restarts are stable.
+- `Claim.Version` is an EF concurrency token. A conflicting assignment or transition raises
+  `DbUpdateConcurrencyException`, mapped to HTTP 409, so two officers cannot both pick up a claim.
+
+## Observability and failure
+
+- `/health` is a liveness probe used by the demo and CI smoke test.
+- The dispatcher catches per-message failures, records the error and attempt count, and retries
+  on the next poll. There is no dead-letter queue in this build.
+- Errors use RFC 7807 problem details with a trace id.
+
+## Explicit cuts
+
+Authentication, document upload, notifications, multi-service deployment, Docker/Aspire,
+Testcontainers, currency conversion, historical event sourcing, and hosted deployment. Each cut is
+either in `docs/decisions/` or the README, and each is a deliberate trade for the five-hour cap.

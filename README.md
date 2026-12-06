@@ -1,0 +1,100 @@
+# APAC Claims Platform
+
+Local-only claims workflow demo for a fictional six-market APAC insurer. Claimants report
+incidents and track claims; claims officers work a queue and decide outcomes; managers see
+workload and liability exposure. One Angular application serves both personas.
+
+**Fictional data only. No authentication. Do not publicly host this application.**
+
+## Brief
+
+Build a claims platform in a 2–3 hour sprint (5 hour hard cap) from a deliberately
+underspecified brief. The assessed work is decomposition, defensible backend depth, a
+runnable local app, and evidence of how AI was directed, challenged, and overridden.
+
+Functional scope:
+
+- **Claimant** — report an incident, track a claim, respond to an information request, receive a decision.
+- **Officer** — pick up an incoming claim, review and assess it, progress it to settlement or rejection, see team workload.
+- **Manager** — real-time outstanding claims and liability exposure across markets.
+
+## Stack (locked)
+
+| Concern | Choice | Why |
+|---|---|---|
+| Backend | .NET 10 minimal API, single deployable | Fast to run, folder-level module boundaries, no build orchestration |
+| Persistence | EF Core + SQLite file | Zero setup on a clean machine; schema is provider-portable |
+| Frontend | Angular 22 standalone components + signals | Preferred by the brief; one app, three role views |
+| API contract | Code-first OpenAPI, hand-written typed Angular client | Contract-first codegen cost more time than it saved at this scale |
+| Async | Transactional outbox; optional Kafka publisher | Same-transaction durability, Kafka off by default so the app runs anywhere |
+| Real time | Server-Sent Events | One-way claim updates; simpler than WebSockets for this UI |
+
+## Build status
+
+| Phase | Scope | Status |
+|---|---|---|
+| 0 | Scope, decisions, sample data contract | done |
+| 1 | Runnable API skeleton, SQLite, OpenAPI, CI | planned |
+| 2 | Domain lifecycle and guarded transitions | planned |
+| 3 | Claimant API | planned |
+| 4 | Officer queue, decisions, workload and exposure | planned |
+| 5 | Transactional outbox and optional Kafka | planned |
+| 6 | Angular claimant, officer and manager views | planned |
+| 7 | Tests, demo guide and evidence pack | planned |
+| 8 | Live updates over SSE | planned |
+
+Run instructions are added in Phase 1 and finalised in Phase 7.
+
+## Sample identities for manual testing
+
+These IDs are fixed in the seed data and are safe to paste into Swagger, curl, or the UI.
+
+| Persona | ID | Role | Market |
+|---|---|---|---|
+| Alice Tan | `11111111-1111-1111-1111-111111111001` | Claimant | SG |
+| Bob Lim | `22222222-2222-2222-2222-222222222002` | Claimant | TH |
+| Carol Wong | `66666666-6666-6666-6666-666666666006` | Claimant | SG |
+| Chen Wei | `33333333-3333-3333-3333-333333333003` | Officer | SG |
+| Devi Nair | `44444444-4444-4444-4444-444444444004` | Officer | TH |
+| Lin Zhao | `55555555-5555-5555-5555-555555555005` | Manager | all |
+
+## Seeded claims
+
+| Claim ID | Claimant | Market | Type | Status | Assigned |
+|---|---|---|---|---|---|
+| `aaaaaaaa-0000-0000-0000-000000000001` | Alice | SG | Motor | Submitted | — |
+| `aaaaaaaa-0000-0000-0000-000000000002` | Alice | SG | Property | UnderReview | Chen |
+| `aaaaaaaa-0000-0000-0000-000000000003` | Bob | TH | Motor | InformationRequested | Devi |
+| `aaaaaaaa-0000-0000-0000-000000000004` | Bob | TH | Property | Assessed | Devi |
+| `aaaaaaaa-0000-0000-0000-000000000005` | Alice | SG | Motor | Settled | Chen |
+| `aaaaaaaa-0000-0000-0000-000000000006` | Carol | SG | Property | Rejected | Chen |
+
+Seeding is idempotent: it runs only when the database is empty. Delete `claims.db` to reset.
+
+## Manual test path
+
+1. **Claimant** — choose Alice, submit a new motor claim, open it, and confirm it appears in her list.
+2. **Officer** — choose Chen, pick up Alice's new SG claim, request information, then assess and settle it.
+3. **Claimant again** — choose Alice, open the claim, answer the information request, and read the decision receipt.
+4. **Manager** — confirm the claim count, unassigned work, and SG exposure changed.
+
+Exact requests and expected responses are in `docs/demo.md` (finalised in Phase 7).
+
+## Deliberately out of scope
+
+Authentication and SSO, document upload, notifications, multi-service deployment, Docker and
+Aspire orchestration, currency conversion, production migrations, and any hosted demo.
+These are cuts, not omissions; each is recorded in `docs/decisions/`.
+
+## Repository map
+
+```
+src/ClaimsPlatform.Api/     .NET minimal API
+  Domain/                   entities, market catalogue, lifecycle guards
+  Data/                     EF Core context and deterministic seed data
+  Endpoints/                claimant, officer, manager and demo routes
+  Events/                   outbox, dispatcher, optional Kafka publisher
+tests/ClaimsPlatform.Api.Tests/   domain, API and end-to-end tests
+frontend/                   Angular 22 application
+docs/                       architecture, API contract, ADRs, AI journal, demo guide
+```
