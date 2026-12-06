@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace ClaimsPlatform.Api.Events;
 
@@ -8,6 +9,8 @@ namespace ClaimsPlatform.Api.Events;
 /// </summary>
 public sealed class OutboxMessage
 {
+    private static readonly JsonSerializerOptions PayloadOptions = CreatePayloadOptions();
+
     public Guid Id { get; set; }
     public string Type { get; set; } = string.Empty;
     public string Payload { get; set; } = string.Empty;
@@ -21,7 +24,15 @@ public sealed class OutboxMessage
     {
         Id = Guid.NewGuid(),
         Type = type,
-        Payload = JsonSerializer.Serialize(payload, JsonSerializerOptions.Web),
+        Payload = JsonSerializer.Serialize(payload, PayloadOptions),
         OccurredAt = DateTimeOffset.UtcNow
     };
+
+    private static JsonSerializerOptions CreatePayloadOptions()
+    {
+        // Match the HTTP contract: enums travel as names, not numbers.
+        var options = new JsonSerializerOptions(JsonSerializerOptions.Web);
+        options.Converters.Add(new JsonStringEnumConverter());
+        return options;
+    }
 }
