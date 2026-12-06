@@ -248,9 +248,13 @@ export class OfficerView implements OnDestroy {
 
         const selected = this.selectedId();
         if (!selected) {
-          this.selectedId.set(queue[0].id);
-          this.watch(queue[0].id);
-          this.loadDetail(queue[0].id);
+          const preferred =
+            queue.find((claim) => claim.status !== 'Settled' && claim.status !== 'Rejected') ??
+            queue[0];
+
+          this.selectedId.set(preferred.id);
+          this.watch(preferred.id);
+          this.loadDetail(preferred.id);
         }
       },
       error: (err) => {
