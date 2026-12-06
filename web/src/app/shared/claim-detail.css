@@ -1,0 +1,277 @@
+.detail {
+  overflow: hidden;
+}
+
+.detail-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px 22px;
+  border-bottom: 1px solid var(--line);
+  background:
+    linear-gradient(120deg, rgba(15, 118, 110, 0.055), transparent 55%),
+    #fff;
+}
+
+.head-main {
+  min-width: 0;
+}
+
+.ref-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ref-line .mono {
+  color: var(--muted);
+}
+
+.head-main h2 {
+  margin-top: 7px;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.submitted {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.head-amount {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.head-amount strong {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.head-amount .muted {
+  font-size: 11.5px;
+}
+
+.action-slot:not(:empty) {
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--line);
+  background: #fcfdff;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--line);
+}
+
+.facts p {
+  margin-top: 3px;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--ink-soft);
+}
+
+.block {
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--line);
+}
+
+.block:last-child {
+  border-bottom: none;
+}
+
+.description {
+  margin-top: 7px;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+
+.callout {
+  margin: 0;
+  background: var(--surface-2);
+}
+
+.callout.is-assessed {
+  background: var(--brand-tint);
+}
+
+.callout.is-settled {
+  background: #ecfdf5;
+}
+
+.callout.is-rejected {
+  background: var(--danger-tint);
+}
+
+.callout .callout-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.callout p {
+  margin-top: 6px;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.callout .muted {
+  display: block;
+  margin-top: 6px;
+  font-size: 11.5px;
+}
+
+.requests {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.requests li {
+  padding: 13px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.requests li.is-open {
+  border-color: #fcd34d;
+  background: #fffdf5;
+}
+
+.request-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.request-head .muted {
+  font-size: 11.5px;
+}
+
+.question {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.response {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line-strong);
+}
+
+.response p {
+  margin-top: 3px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.response .muted {
+  display: block;
+  margin-top: 4px;
+  font-size: 11.5px;
+}
+
+.timeline {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 12px 0 0;
+  padding: 0 0 0 4px;
+  list-style: none;
+}
+
+.timeline li {
+  position: relative;
+  display: flex;
+  gap: 12px;
+}
+
+.timeline li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: 12px;
+  bottom: -18px;
+  left: 4px;
+  width: 1px;
+  background: var(--line);
+}
+
+.dot {
+  flex-shrink: 0;
+  width: 9px;
+  height: 9px;
+  margin-top: 4px;
+  border: 2px solid var(--brand);
+  border-radius: 50%;
+  background: #fff;
+  z-index: 1;
+}
+
+.timeline-body {
+  min-width: 0;
+}
+
+.timeline-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.timeline-head strong {
+  font-size: 12.5px;
+  font-weight: 650;
+}
+
+.timeline-head .muted {
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.timeline-body p {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.actor {
+  color: var(--faint);
+  font-size: 11px;
+}
+
+@media (max-width: 720px) {
+  .detail-head {
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .head-amount {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

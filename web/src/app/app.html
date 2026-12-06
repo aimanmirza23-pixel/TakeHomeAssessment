@@ -1,0 +1,65 @@
+<div class="shell">
+  <header class="topbar">
+    <a class="brand" routerLink="/claimant" aria-label="APAC Claims home">
+      <span class="brand-mark">AC</span>
+      <span class="brand-text">
+        <strong>APAC Claims</strong>
+        <span>Claims operations</span>
+      </span>
+    </a>
+
+    <nav class="nav" aria-label="Workspaces">
+      @for (item of navItems; track item.path) {
+        <a
+          [routerLink]="item.path"
+          routerLinkActive="active"
+          [attr.aria-label]="item.label + ' workspace'"
+          >{{ item.label }}</a
+        >
+      }
+    </nav>
+
+    <div class="persona">
+      <span class="persona-label">Acting as</span>
+
+      @switch (session.role()) {
+        @case ('claimant') {
+          <select
+            class="persona-select"
+            [value]="session.claimantId()"
+            (change)="onClaimantChange($event)"
+            aria-label="Select claimant"
+          >
+            @for (persona of claimants; track persona.id) {
+              <option [value]="persona.id">{{ persona.name }} · {{ persona.marketCode }}</option>
+            }
+          </select>
+        }
+        @case ('officer') {
+          <select
+            class="persona-select"
+            [value]="session.officerId()"
+            (change)="onOfficerChange($event)"
+            aria-label="Select officer"
+          >
+            @for (persona of officers; track persona.id) {
+              <option [value]="persona.id">{{ persona.name }} · {{ persona.marketCode }}</option>
+            }
+          </select>
+        }
+        @default {
+          <span class="persona-static">Lin Zhao · All markets</span>
+        }
+      }
+    </div>
+  </header>
+
+  <main class="page">
+    <router-outlet />
+  </main>
+
+  <footer class="footer">
+    <span>Assessment build · fictional claims, claimants and officers</span>
+    <span>No production connectivity</span>
+  </footer>
+</div>
