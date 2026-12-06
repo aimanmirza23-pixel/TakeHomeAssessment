@@ -1,0 +1,329 @@
+<section class="page-head">
+  <div>
+    <span class="eyebrow">Officer workspace</span>
+    <h1 class="page-title">Claims queue</h1>
+    <p class="page-subtitle">
+      Work the {{ marketCode() }} portfolio: pick up claims, ask for evidence, record an assessment,
+      then settle or decline.
+    </p>
+  </div>
+  <div class="head-actions">
+    <span class="market-chip">{{ marketCode() }} portfolio</span>
+    <button class="btn btn-secondary btn-sm" type="button" (click)="refresh()">Refresh</button>
+  </div>
+</section>
+
+@if (error()) {
+  <div class="alert" role="alert">{{ error() }}</div>
+}
+
+@if (notice()) {
+  <div class="alert is-success" role="status">{{ notice() }}</div>
+}
+
+<div class="workspace">
+  <div class="stack">
+    <div class="stats">
+      <div class="stat">
+        <span class="stat-value">{{ queueCount() }}</span>
+        <span class="stat-label">{{ queueCount() === 1 ? 'Claim in view' : 'Claims in view' }}</span>
+      </div>
+      <div class="stat" [class.is-warn]="awaitingCount() > 0">
+        <span class="stat-value">{{ awaitingCount() }}</span>
+        <span class="stat-label">Awaiting claimant</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value">{{ oldestDays() }}<small>d</small></span>
+        <span class="stat-label">Oldest in view</span>
+      </div>
+    </div>
+
+    <section class="card controls">
+      <div class="segmented" role="tablist" aria-label="Queue scope">
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="scope() === 'mine'"
+          [class.active]="scope() === 'mine'"
+          (click)="setScope('mine')"
+        >
+          My work
+        </button>
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="scope() === 'unassigned'"
+          [class.active]="scope() === 'unassigned'"
+          (click)="setScope('unassigned')"
+        >
+          Unassigned
+        </button>
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="scope() === 'all'"
+          [class.active]="scope() === 'all'"
+          (click)="setScope('all')"
+        >
+          All {{ marketCode() }}
+        </button>
+      </div>
+
+      <label class="status-filter">
+        <span class="section-label">Status</span>
+        <select
+          [value]="statusFilter()"
+          (change)="setStatus($any($event.target).value)"
+          aria-label="Filter by status"
+        >
+          <option value="">All statuses</option>
+          @for (status of statuses; track status) {
+            <option [value]="status">{{ statusLabel(status) }}</option>
+          }
+        </select>
+      </label>
+    </section>
+
+    <section class="card queue-card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Queue</h2>
+          <span class="card-note">{{ queue().length }} matching {{ queue().length === 1 ? 'claim' : 'claims' }}</span>
+        </div>
+      </div>
+
+      @if (loading()) {
+        <div class="loading"><span class="spinner"></span> Loading the queue…</div>
+      } @else if (queue().length === 0) {
+        <div class="empty">
+          <strong>Nothing in this view</strong>
+          <span>Try another scope or clear the status filter.</span>
+        </div>
+      } @else {
+        <ul class="queue-list">
+          @for (claim of queue(); track claim.id) {
+            <li>
+              <button
+                type="button"
+                class="queue-item"
+                [class.is-selected]="selectedId() === claim.id"
+                (click)="select(claim)"
+              >
+                <div class="queue-top">
+                  <span class="mono">{{ claim.referenceNumber }}</span>
+                  <span class="badge" [class]="statusClass(claim.status)">{{ statusLabel(claim.status) }}</span>
+                </div>
+                <div class="queue-name">{{ claim.claimantName }}</div>
+                <div class="queue-meta">
+                  <span>{{ typeLabel(claim.type) }} · {{ money(claim.estimatedLiability, claim.currency) }}</span>
+                  <span>{{ claim.ageDays }}d old</span>
+                </div>
+                <div class="queue-foot">
+                  {{ claim.assignedOfficerName ?? 'Unassigned' }}
+                </div>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  </div>
+
+  <div>
+    @if (detailLoading()) {
+      <div class="card loading"><span class="spinner"></span> Opening claim…</div>
+    } @else if (detail(); as claim) {
+      <claim-detail-card [claim]="claim">
+        <div class="officer-actions">
+          @if (!claim.assignedOfficer) {
+            <div class="action-row">
+              <div>
+                <strong>Unassigned claim</strong>
+                <span>Pick it up to request information, assess or decide.</span>
+              </div>
+              <button
+                type="button"
+                class="btn btn-primary btn-sm"
+                [disabled]="working()"
+                (click)="assignToMe()"
+              >
+                {{ working() ? 'Assigning…' : 'Assign to me' }}
+              </button>
+            </div>
+          } @else if (!isMine()) {
+            <p class="action-note">
+              Assigned to {{ claim.assignedOfficer.name }}. Only the assigned officer can act on
+              this claim.
+            </p>
+          } @else if (isClosed(claim.status)) {
+            <p class="action-note">
+              This claim is closed. The decision and full history are recorded below.
+            </p>
+          } @else {
+            <div class="action-row">
+              <div>
+                <strong>{{ statusLabel(claim.status) }}</strong>
+                <span>
+                  @switch (claim.status) {
+                    @case ('UnderReview') {
+                      Request evidence or record your assessment.
+                    }
+                    @case ('InformationRequested') {
+                      Waiting for the claimant to respond. You can review the thread below.
+                    }
+                    @case ('Assessed') {
+                      The assessment is ready — settle or decline the claim.
+                    }
+                  }
+                </span>
+              </div>
+              <div class="action-buttons">
+                @if (claim.status === 'UnderReview') {
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-sm"
+                    [class.is-active]="panel() === 'info'"
+                    (click)="togglePanel('info')"
+                  >
+                    Request information
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-primary btn-sm"
+                    [class.is-active]="panel() === 'assess'"
+                    (click)="togglePanel('assess')"
+                  >
+                    Record assessment
+                  </button>
+                }
+                @if (claim.status === 'Assessed') {
+                  <button
+                    type="button"
+                    class="btn btn-primary btn-sm"
+                    [class.is-active]="panel() === 'decide'"
+                    (click)="togglePanel('decide')"
+                  >
+                    Record decision
+                  </button>
+                }
+              </div>
+            </div>
+
+            @if (panel() === 'info') {
+              <div class="action-form">
+                <label class="field">
+                  <span>What do you need from the claimant?</span>
+                  <textarea
+                    rows="3"
+                    placeholder="e.g. Please upload the workshop quotation and photos of the damage."
+                    [(ngModel)]="question"
+                    name="question"
+                  ></textarea>
+                </label>
+                <div class="form-actions">
+                  <button type="button" class="btn btn-ghost btn-sm" (click)="togglePanel('info')">
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-primary btn-sm"
+                    [disabled]="working() || !question.trim()"
+                    (click)="requestInformation()"
+                  >
+                    {{ working() ? 'Sending…' : 'Send request' }}
+                  </button>
+                </div>
+              </div>
+            }
+
+            @if (panel() === 'assess') {
+              <div class="action-form">
+                <div class="assess-grid">
+                  <label class="field">
+                    <span>Assessed amount ({{ claim.currency }})</span>
+                    <input
+                      type="number"
+                      min="1"
+                      step="50"
+                      placeholder="2500"
+                      [(ngModel)]="assessAmount"
+                      name="assessAmount"
+                    />
+                  </label>
+                  <label class="field">
+                    <span>Assessment notes</span>
+                    <input
+                      type="text"
+                      placeholder="Quote verified against policy terms."
+                      [(ngModel)]="assessNotes"
+                      name="assessNotes"
+                    />
+                  </label>
+                </div>
+                <div class="form-actions">
+                  <button type="button" class="btn btn-ghost btn-sm" (click)="togglePanel('assess')">
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-primary btn-sm"
+                    [disabled]="working() || !assessAmount || assessAmount <= 0"
+                    (click)="submitAssessment()"
+                  >
+                    {{ working() ? 'Saving…' : 'Save assessment' }}
+                  </button>
+                </div>
+              </div>
+            }
+
+            @if (panel() === 'decide') {
+              <div class="action-form">
+                <div class="assess-grid">
+                  <label class="field">
+                    <span>Outcome</span>
+                    <select [(ngModel)]="decisionOutcome" name="decisionOutcome">
+                      <option value="Settled">Settle</option>
+                      <option value="Rejected">Decline</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span>Reason</span>
+                    <input
+                      type="text"
+                      placeholder="Settlement approved by the assessor."
+                      [(ngModel)]="decisionReason"
+                      name="decisionReason"
+                    />
+                  </label>
+                </div>
+                <p class="decision-hint">
+                  Assessed at
+                  <strong>{{ money(claim.assessment?.assessedAmount ?? 0, claim.currency) }}</strong
+                  >. The claimant sees this reason on their decision receipt.
+                </p>
+                <div class="form-actions">
+                  <button type="button" class="btn btn-ghost btn-sm" (click)="togglePanel('decide')">
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-primary btn-sm"
+                    [disabled]="working() || !decisionReason.trim()"
+                    (click)="submitDecision()"
+                  >
+                    {{ working() ? 'Recording…' : 'Record decision' }}
+                  </button>
+                </div>
+              </div>
+            }
+          }
+        </div>
+      </claim-detail-card>
+    } @else {
+      <div class="empty">
+        <strong>Select a claim</strong>
+        <span>Use the queue to open a claim and work it end to end.</span>
+      </div>
+    }
+  </div>
+</div>

@@ -39,21 +39,35 @@ Functional scope:
 | 3 | Claimant API | done |
 | 4 | Officer queue, decisions, workload and exposure | done |
 | 5 | Transactional outbox and optional Kafka | done |
-| 6 | Angular claimant, officer and manager views | planned |
+| 6 | Angular claimant, officer and manager views | done |
 | 7 | Tests, demo guide and evidence pack | planned |
 | 8 | Live updates over SSE | planned |
 
 ## Run locally
 
-Prerequisites: .NET 10 SDK. Node 22+ is needed once the Angular app lands in Phase 6.
+Prerequisites: .NET 10 SDK and Node 24.
+
+Terminal 1 — API on port 5080:
 
 ```powershell
 cd src/ClaimsPlatform.Api
 dotnet run
 ```
 
+Terminal 2 — Angular UI on port 4200:
+
+```powershell
+cd web
+npm install
+npm start
+```
+
+Open **http://localhost:4200** and switch between the Claimant, Officer and Manager tabs.
+The dev server proxies `/api` to the API, so both processes are needed for the UI.
+
 | Endpoint | URL |
 |---|---|
+| Web app | http://localhost:4200 |
 | API | http://localhost:5080 |
 | Swagger UI | http://localhost:5080/swagger |
 | OpenAPI document | http://localhost:5080/swagger/v1/swagger.json |

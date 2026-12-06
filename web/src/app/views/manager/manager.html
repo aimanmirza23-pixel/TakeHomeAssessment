@@ -1,0 +1,191 @@
+<section class="page-head">
+  <div>
+    <span class="eyebrow">Manager workspace</span>
+    <h1 class="page-title">Portfolio overview</h1>
+    <p class="page-subtitle">
+      Live claim counts, liability exposure by market and currency, and officer workload for the
+      APAC book.
+    </p>
+  </div>
+  <div class="head-actions">
+    <span class="market-chip">APAC · SG and TH</span>
+    <button class="btn btn-secondary btn-sm" type="button" (click)="load()">Refresh</button>
+  </div>
+</section>
+
+@if (error()) {
+  <div class="alert" role="alert">{{ error() }}</div>
+}
+
+@if (asOf()) {
+  <p class="as-of">Snapshot taken {{ dateTime(asOf()!) }} · updates on refresh</p>
+}
+
+@if (loading()) {
+  <div class="card loading"><span class="spinner"></span> Building the portfolio view…</div>
+} @else if (summary(); as summary) {
+  <div class="kpis">
+    <div class="kpi">
+      <span class="kpi-label">Total claims</span>
+      <strong>{{ number(summary.totalClaims) }}</strong>
+      <span class="kpi-note">All markets</span>
+    </div>
+    <div class="kpi is-accent">
+      <span class="kpi-label">Open claims</span>
+      <strong>{{ number(summary.openClaims) }}</strong>
+      <span class="kpi-note">Excludes settled and rejected</span>
+    </div>
+    <div class="kpi" [class.is-warn]="summary.unassigned > 0">
+      <span class="kpi-label">Unassigned</span>
+      <strong>{{ number(summary.unassigned) }}</strong>
+      <span class="kpi-note">Waiting for an officer</span>
+    </div>
+    <div class="kpi" [class.is-warn]="summary.awaitingInformation > 0">
+      <span class="kpi-label">Awaiting information</span>
+      <strong>{{ number(summary.awaitingInformation) }}</strong>
+      <span class="kpi-note">With the claimant</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-label">Settled</span>
+      <strong>{{ number(summary.settled) }}</strong>
+      <span class="kpi-note">Closed in favour of claimant</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-label">Rejected</span>
+      <strong>{{ number(summary.rejected) }}</strong>
+      <span class="kpi-note">Declined claims</span>
+    </div>
+  </div>
+
+  <div class="overview">
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Exposure by market</h2>
+          <span class="card-note">Open claims only · amounts stay in their own currency</span>
+        </div>
+        <span class="badge is-plain">{{ summary.exposureByMarket.length }} books</span>
+      </div>
+
+      @if (summary.exposureByMarket.length === 0) {
+        <div class="empty">
+          <strong>No open exposure</strong>
+          <span>Every claim in the book is closed.</span>
+        </div>
+      } @else {
+        <div class="table-scroll">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Market</th>
+                <th>Currency</th>
+                <th class="num">Open</th>
+                <th class="num">Estimated</th>
+                <th class="num">Reserve</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of summary.exposureByMarket; track row.marketCode + row.currency) {
+                <tr>
+                  <td>
+                    <span class="market-dot"></span>
+                    <strong>{{ row.marketCode }}</strong>
+                  </td>
+                  <td>{{ row.currency }}</td>
+                  <td class="num">{{ number(row.openClaims) }}</td>
+                  <td class="num">{{ money(row.estimatedExposure, row.currency) }}</td>
+                  <td class="num muted">{{ money(row.reserveAmount, row.currency) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="currency-totals">
+          @for (total of currencyTotals(); track total.currency) {
+            <div>
+              <span>{{ total.currency }} book</span>
+              <strong>{{ money(total.exposure, total.currency) }}</strong>
+              <small>{{ total.claims }} open · {{ money(total.reserve, total.currency) }} reserved</small>
+            </div>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Status mix</h2>
+          <span class="card-note">{{ totalStatusCount() }} claims</span>
+        </div>
+      </div>
+
+      <div class="dist">
+        @for (row of summary.statusCounts; track row.status) {
+          <div class="dist-row">
+            <span class="badge" [class]="statusClass(row.status)">{{ statusLabel(row.status) }}</span>
+            <div class="track">
+              <div
+                class="fill"
+                [class]="statusClass(row.status)"
+                [style.width.%]="share(row.count)"
+              ></div>
+            </div>
+            <strong>{{ row.count }}</strong>
+          </div>
+        }
+      </div>
+    </section>
+  </div>
+
+  @if (workload(); as workload) {
+    <section class="card workload">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Officer workload</h2>
+          <span class="card-note">
+            {{ workload.totalOpen }} open claims · {{ workload.unassigned }} unassigned
+          </span>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Officer</th>
+              <th>Market</th>
+              <th class="num">Open</th>
+              <th class="num">In review</th>
+              <th class="num">Awaiting info</th>
+              <th class="num">Assessed</th>
+              <th class="num">Decided 7d</th>
+              <th class="num">Oldest</th>
+              <th>Load</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (officer of workload.officers; track officer.officerId) {
+              <tr>
+                <td><strong>{{ officer.name }}</strong></td>
+                <td>{{ officer.marketCode }}</td>
+                <td class="num">{{ number(officer.assignedOpen) }}</td>
+                <td class="num">{{ number(officer.inReview) }}</td>
+                <td class="num">{{ number(officer.awaitingInformation) }}</td>
+                <td class="num">{{ number(officer.assessed) }}</td>
+                <td class="num">{{ number(officer.decidedLast7Days) }}</td>
+                <td class="num">{{ officer.oldestOpenDays }}d</td>
+                <td class="load-cell">
+                  <div class="load-track">
+                    <div class="load-fill" [style.width.%]="barWidth(officer.assignedOpen)"></div>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+}

@@ -1,0 +1,116 @@
+<article class="detail card">
+  <header class="detail-head">
+    <div class="head-main">
+      <div class="ref-line">
+        <span class="mono">{{ claim().referenceNumber }}</span>
+        <span class="badge" [class]="statusClass(claim().status)">{{ statusLabel(claim().status) }}</span>
+      </div>
+      <h2>{{ typeLabel(claim().type) }} claim · {{ claim().marketCode }}</h2>
+      <p class="submitted">
+        Reported {{ shortDate(claim().reportedAt) }} by {{ claim().claimant.name }}
+      </p>
+    </div>
+    <div class="head-amount">
+      <span class="section-label">Estimated liability</span>
+      <strong>{{ money(claim().estimatedLiability, claim().currency) }}</strong>
+      <span class="muted">Reserve {{ money(claim().reserveAmount, claim().currency) }}</span>
+    </div>
+  </header>
+
+  <div class="action-slot">
+    <ng-content />
+  </div>
+
+  <section class="facts">
+    <div>
+      <span class="section-label">Claimant</span>
+      <p>{{ claim().claimant.name }}</p>
+    </div>
+    <div>
+      <span class="section-label">Officer</span>
+      <p>{{ claim().assignedOfficer?.name ?? 'Unassigned' }}</p>
+    </div>
+    <div>
+      <span class="section-label">Incident date</span>
+      <p>{{ shortDate(claim().incidentDate) }}</p>
+    </div>
+    <div>
+      <span class="section-label">Last updated</span>
+      <p>{{ dateTime(claim().updatedAt) }}</p>
+    </div>
+  </section>
+
+  <section class="block">
+    <span class="section-label">Description</span>
+    <p class="description">{{ claim().description }}</p>
+  </section>
+
+  @if (claim().assessment; as assessment) {
+    <section class="block callout is-assessed">
+      <div class="callout-head">
+        <span class="section-label">Assessment</span>
+        <strong>{{ money(assessment.assessedAmount, claim().currency) }}</strong>
+      </div>
+      <p>{{ assessment.notes }}</p>
+      <span class="muted">Assessed {{ dateTime(assessment.assessedAt) }}</span>
+    </section>
+  }
+
+  @if (claim().decision; as decision) {
+    <section class="block callout" [class.is-settled]="decision.outcome === 'Settled'" [class.is-rejected]="decision.outcome === 'Rejected'">
+      <div class="callout-head">
+        <span class="section-label">Decision</span>
+        <strong>{{ decision.outcome }}</strong>
+      </div>
+      <p>{{ decision.reason }}</p>
+      <span class="muted">Decided {{ dateTime(decision.decidedAt) }}</span>
+    </section>
+  }
+
+  @if (claim().informationRequests.length > 0) {
+    <section class="block">
+      <span class="section-label">Information requests</span>
+      <ul class="requests">
+        @for (request of claim().informationRequests; track request.id) {
+          <li [class.is-open]="request.isOpen">
+            <div class="request-head">
+              <span class="badge" [class.is-info]="request.isOpen" [class.is-plain]="!request.isOpen">
+                {{ request.isOpen ? 'Awaiting response' : 'Answered' }}
+              </span>
+              <span class="muted">{{ request.requestedBy }} · {{ dateTime(request.requestedAt) }}</span>
+            </div>
+            <p class="question">{{ request.question }}</p>
+            @if (request.response) {
+              <div class="response">
+                <span class="section-label">Response</span>
+                <p>{{ request.response }}</p>
+                <span class="muted">{{ dateTime(request.respondedAt!) }}</span>
+              </div>
+            }
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  <section class="block">
+    <span class="section-label">Timeline</span>
+    <ol class="timeline">
+      @for (entry of claim().timeline; track entry.id) {
+        <li>
+          <span class="dot"></span>
+          <div class="timeline-body">
+            <div class="timeline-head">
+              <strong>{{ entry.event }}</strong>
+              <span class="muted">{{ dateTime(entry.at) }}</span>
+            </div>
+            @if (entry.detail) {
+              <p>{{ entry.detail }}</p>
+            }
+            <span class="actor">{{ entry.actor }}</span>
+          </div>
+        </li>
+      }
+    </ol>
+  </section>
+</article>

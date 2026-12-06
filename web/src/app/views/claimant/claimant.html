@@ -1,0 +1,196 @@
+<section class="page-head">
+  <div>
+    <span class="eyebrow">Claimant workspace</span>
+    <h1 class="page-title">Hello, {{ firstName() }}</h1>
+    <p class="page-subtitle">
+      Submit a new claim, follow its progress, and answer any questions from your claims officer.
+    </p>
+  </div>
+  <div class="head-actions">
+    <span class="market-chip">{{ session.currentClaimant().marketCode }} market</span>
+    <button class="btn btn-primary" type="button" (click)="toggleForm()">
+      {{ showForm() ? 'Close form' : '+ New claim' }}
+    </button>
+  </div>
+</section>
+
+@if (error()) {
+  <div class="alert" role="alert">{{ error() }}</div>
+}
+
+@if (notice()) {
+  <div class="alert is-success" role="status">{{ notice() }}</div>
+}
+
+<div class="workspace">
+  <div class="stack">
+    <div class="stats">
+      <div class="stat">
+        <span class="stat-value">{{ openCount() }}</span>
+        <span class="stat-label">Open claims</span>
+      </div>
+      <div class="stat" [class.is-warn]="awaitingReply() > 0">
+        <span class="stat-value">{{ awaitingReply() }}</span>
+        <span class="stat-label">Need your reply</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value">{{ settledCount() }}</span>
+        <span class="stat-label">Settled</span>
+      </div>
+    </div>
+
+    @if (showForm()) {
+      <section class="card card-pad">
+        <div class="form-head">
+          <div>
+            <h2 class="card-title">Submit a claim</h2>
+            <p class="card-note">
+              Reporting for {{ session.currentClaimant().name }} ·
+              {{ session.currentClaimant().marketCode }}
+            </p>
+          </div>
+        </div>
+
+        <form #claimForm="ngForm" (ngSubmit)="submitClaim(claimForm)" class="form-grid">
+          <div class="field">
+            <label for="claim-type">Claim type</label>
+            <select id="claim-type" name="type" [(ngModel)]="draft.type">
+              <option value="Motor">Motor</option>
+              <option value="Property">Property</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="incident-date">Incident date</label>
+            <input
+              id="incident-date"
+              type="date"
+              name="incidentDate"
+              required
+              [(ngModel)]="draft.incidentDate"
+            />
+          </div>
+
+          <div class="field span-2">
+            <label for="description">What happened?</label>
+            <textarea
+              id="description"
+              name="description"
+              required
+              maxlength="2000"
+              placeholder="Tell us what happened, where, and whether anyone was hurt."
+              [(ngModel)]="draft.description"
+            ></textarea>
+            <span class="field-hint">Fictional details are fine — this is a demo environment.</span>
+          </div>
+
+          <div class="field">
+            <label for="liability">Estimated liability</label>
+            <input
+              id="liability"
+              type="number"
+              name="estimatedLiability"
+              required
+              min="1"
+              step="50"
+              [(ngModel)]="draft.estimatedLiability"
+            />
+            <span class="field-hint">In {{ session.currentClaimant().marketCode === 'SG' ? 'SGD' : 'THB' }}</span>
+          </div>
+
+          <div class="form-actions span-2">
+            <button type="button" class="btn btn-secondary" (click)="toggleForm()">Cancel</button>
+            <button type="submit" class="btn btn-primary" [disabled]="submitting() || claimForm.invalid">
+              {{ submitting() ? 'Submitting…' : 'Submit claim' }}
+            </button>
+          </div>
+        </form>
+      </section>
+    }
+
+    <section class="card claims-card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Your claims</h2>
+          <span class="card-note">{{ claims().length }} total</span>
+        </div>
+        <button class="btn btn-ghost btn-sm" type="button" (click)="refreshed()">Refresh</button>
+      </div>
+
+      @if (loading()) {
+        <div class="loading"><span class="spinner"></span> Loading your claims…</div>
+      } @else if (claims().length === 0) {
+        <div class="empty">
+          <strong>No claims yet</strong>
+          <span>Submit your first claim and it will appear here.</span>
+        </div>
+      } @else {
+        <ul class="claim-list">
+          @for (claim of claims(); track claim.id) {
+            <li>
+              <button
+                type="button"
+                class="claim-item"
+                [class.is-selected]="selectedId() === claim.id"
+                (click)="select(claim)"
+              >
+                <div class="claim-top">
+                  <span class="mono">{{ claim.referenceNumber }}</span>
+                  <span class="badge" [class]="statusClass(claim.status)">{{ statusLabel(claim.status) }}</span>
+                </div>
+                <div class="claim-meta">
+                  <span>{{ typeLabel(claim.type) }} · {{ claim.marketCode }}</span>
+                  <span>{{ money(claim.estimatedLiability, claim.currency) }}</span>
+                </div>
+                <div class="claim-foot">
+                  <span>{{ claim.assignedOfficerName ?? 'Awaiting allocation' }}</span>
+                  <span>{{ relativeDays(claim.reportedAt) }}</span>
+                </div>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  </div>
+
+  <div>
+    @if (detailLoading()) {
+      <div class="card loading"><span class="spinner"></span> Opening claim…</div>
+    } @else if (detail(); as claim) {
+      <claim-detail-card [claim]="claim">
+        @if (openRequests().length > 0) {
+          <div class="respond">
+            <span class="section-label">Your officer needs more information</span>
+
+            @for (request of openRequests(); track request.id) {
+              <div class="respond-item">
+                <p class="respond-question">{{ request.question }}</p>
+                <textarea
+                  rows="3"
+                  placeholder="Attach a short answer or describe the document you are sending."
+                  [ngModel]="responseText()"
+                  (ngModelChange)="responseText.set($event)"
+                  [name]="'response-' + request.id"
+                ></textarea>
+                <button
+                  type="button"
+                  class="btn btn-primary btn-sm"
+                  [disabled]="responding() || !responseText().trim()"
+                  (click)="respond(request.id)"
+                >
+                  {{ responding() ? 'Sending…' : 'Send response' }}
+                </button>
+              </div>
+            }
+          </div>
+        }
+      </claim-detail-card>
+    } @else {
+      <div class="empty">
+        <strong>Select a claim</strong>
+        <span>Its status, assessment and timeline will appear here.</span>
+      </div>
+    }
+  </div>
+</div>
