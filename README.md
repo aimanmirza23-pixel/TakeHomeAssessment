@@ -100,14 +100,22 @@ Delivery is at-least-once; consumers should treat `eventId` as the idempotency k
 
 These IDs are fixed in the seed data and are safe to paste into Swagger, curl, or the UI.
 
-| Persona | ID | Role | Market |
+| Persona | ID | Group | Market |
 |---|---|---|---|
 | Alice Tan | `11111111-1111-1111-1111-111111111001` | Claimant | SG |
 | Bob Lim | `22222222-2222-2222-2222-222222222002` | Claimant | TH |
 | Carol Wong | `66666666-6666-6666-6666-666666666006` | Claimant | SG |
+| Nadia Ismail | `77777777-7777-7777-7777-777777777007` | Claimant | MY |
+| Wai Lam | `88888888-8888-8888-8888-888888888008` | Claimant | HK |
+| Dewi Putri | `99999999-9999-9999-9999-999999999009` | Claimant | ID |
+| Minh Tran | `aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa` | Claimant | VN |
 | Chen Wei | `33333333-3333-3333-3333-333333333003` | Officer | SG |
 | Devi Nair | `44444444-4444-4444-4444-444444444004` | Officer | TH |
-| Lin Zhao | `55555555-5555-5555-5555-555555555005` | Manager | all |
+| Aisha Rahman | `77777777-7777-7777-7777-777777777107` | Officer | MY |
+| Maya Chan | `88888888-8888-8888-8888-888888888108` | Officer | HK |
+| Agus Santoso | `99999999-9999-9999-9999-999999999109` | Officer | ID |
+| Linh Nguyen | `bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb` | Officer | VN |
+| Lin Zhao | `55555555-5555-5555-5555-555555555005` | Manager | All markets |
 
 ## Seeded claims
 
@@ -120,7 +128,9 @@ These IDs are fixed in the seed data and are safe to paste into Swagger, curl, o
 | `aaaaaaaa-0000-0000-0000-000000000005` | Alice | SG | Motor | Settled | Chen |
 | `aaaaaaaa-0000-0000-0000-000000000006` | Carol | SG | Property | Rejected | Chen |
 
-Seeding is idempotent: it runs only when the database is empty. Delete `claims.db` to reset.
+Seeding is idempotent: missing demo identities are added on startup, while the six example claims
+are created only when the claims table is empty. Restart the API to add the new identities to an
+existing database; no reset is needed. Delete `claims.db` only to reset the demo claims.
 
 ## Manual test path
 

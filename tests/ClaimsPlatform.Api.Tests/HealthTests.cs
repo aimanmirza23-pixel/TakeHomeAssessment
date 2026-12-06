@@ -1,4 +1,6 @@
 using System.Net;
+using System.Net.Http.Json;
+using ClaimsPlatform.Api.Data;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
@@ -41,6 +43,10 @@ public sealed class ClaimApiFactory : WebApplicationFactory<Program>
 
 public sealed class HealthTests(ClaimApiFactory factory) : IClassFixture<ClaimApiFactory>
 {
+    private sealed record DemoPerson(Guid Id, string Name, string MarketCode);
+
+    private sealed record DemoOfficer(Guid Id, string Name, string MarketCode, string Team, string Role);
+
     [Fact]
     public async Task Health_endpoint_reports_ready()
     {
@@ -51,15 +57,23 @@ public sealed class HealthTests(ClaimApiFactory factory) : IClassFixture<ClaimAp
     }
 
     [Fact]
-    public async Task Demo_identities_are_seeded()
+    public async Task Demo_claimants_and_officers_cover_all_six_markets()
     {
         var client = factory.CreateClient();
 
-        var claimants = await client.GetStringAsync("/api/demo/claimants");
-        var officers = await client.GetStringAsync("/api/demo/officers");
+        var claimants = await client.GetFromJsonAsync<List<DemoPerson>>("/api/demo/claimants");
+        var officers = await client.GetFromJsonAsync<List<DemoOfficer>>("/api/demo/officers");
+        var expectedMarkets = new[] { "HK", "ID", "MY", "SG", "TH", "VN" };
 
-        Assert.Contains("Alice Tan", claimants);
-        Assert.Contains("Chen Wei", officers);
+        Assert.NotNull(claimants);
+        Assert.NotNull(officers);
+        Assert.Equal(expectedMarkets, claimants!.Select(person => person.MarketCode).Distinct().Order());
+        Assert.Equal(expectedMarkets, officers!.Where(person => person.Role == "Officer")
+            .Select(person => person.MarketCode).Distinct().Order());
+        Assert.Equal(7, claimants.Count);
+        Assert.Equal(7, officers.Count);
+        Assert.Contains(claimants, person => person.Id == DemoData.AliceId);
+        Assert.Contains(officers, person => person.Id == DemoData.LinId && person.Role == "Manager");
     }
 
     [Fact]

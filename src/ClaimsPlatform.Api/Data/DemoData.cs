@@ -5,7 +5,7 @@ namespace ClaimsPlatform.Api.Data;
 
 /// <summary>
 /// Deterministic seed data. IDs are fixed so they can be used in Swagger, curl and the UI.
-/// Seeding only runs when the relevant tables are empty, so restarts are stable.
+/// Missing fixed identities are added on startup; claims are seeded only once.
 /// </summary>
 public static class DemoData
 {
@@ -15,62 +15,47 @@ public static class DemoData
     public static Guid DeviId { get; } = Guid.Parse("44444444-4444-4444-4444-444444444004");
     public static Guid LinId { get; } = Guid.Parse("55555555-5555-5555-5555-555555555005");
     public static Guid CarolId { get; } = Guid.Parse("66666666-6666-6666-6666-666666666006");
+    public static Guid NadiaId { get; } = Guid.Parse("77777777-7777-7777-7777-777777777007");
+    public static Guid WaiId { get; } = Guid.Parse("88888888-8888-8888-8888-888888888008");
+    public static Guid DewiId { get; } = Guid.Parse("99999999-9999-9999-9999-999999999009");
+    public static Guid MinhId { get; } = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
+    public static Guid AishaId { get; } = Guid.Parse("77777777-7777-7777-7777-777777777107");
+    public static Guid MayaId { get; } = Guid.Parse("88888888-8888-8888-8888-888888888108");
+    public static Guid AgusId { get; } = Guid.Parse("99999999-9999-9999-9999-999999999109");
+    public static Guid LinhId { get; } = Guid.Parse("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb");
 
     public static async Task SeedAsync(ClaimsDbContext db, CancellationToken cancellationToken = default)
     {
-        if (!await db.Claimants.AnyAsync(cancellationToken))
+        var claimantSeeds = new[]
         {
-            db.Claimants.AddRange(
-                new Claimant
-                {
-                    Id = AliceId,
-                    Name = "Alice Tan",
-                    Email = "alice.tan@example.test",
-                    MarketCode = "SG"
-                },
-                new Claimant
-                {
-                    Id = BobId,
-                    Name = "Bob Lim",
-                    Email = "bob.lim@example.test",
-                    MarketCode = "TH"
-                },
-                new Claimant
-                {
-                    Id = CarolId,
-                    Name = "Carol Wong",
-                    Email = "carol.wong@example.test",
-                    MarketCode = "SG"
-                });
+            new Claimant { Id = AliceId, Name = "Alice Tan", Email = "alice.tan@example.test", MarketCode = "SG" },
+            new Claimant { Id = BobId, Name = "Bob Lim", Email = "bob.lim@example.test", MarketCode = "TH" },
+            new Claimant { Id = CarolId, Name = "Carol Wong", Email = "carol.wong@example.test", MarketCode = "SG" },
+            new Claimant { Id = NadiaId, Name = "Nadia Ismail", Email = "nadia.ismail@example.test", MarketCode = "MY" },
+            new Claimant { Id = WaiId, Name = "Wai Lam", Email = "wai.lam@example.test", MarketCode = "HK" },
+            new Claimant { Id = DewiId, Name = "Dewi Putri", Email = "dewi.putri@example.test", MarketCode = "ID" },
+            new Claimant { Id = MinhId, Name = "Minh Tran", Email = "minh.tran@example.test", MarketCode = "VN" }
+        };
+        var existingClaimantIds = await db.Claimants
+            .Select(claimant => claimant.Id)
+            .ToHashSetAsync(cancellationToken);
+        db.Claimants.AddRange(claimantSeeds.Where(claimant => !existingClaimantIds.Contains(claimant.Id)));
 
-            db.Officers.AddRange(
-                new Officer
-                {
-                    Id = ChenId,
-                    Name = "Chen Wei",
-                    MarketCode = "SG",
-                    Team = "Motor SG",
-                    Role = "Officer"
-                },
-                new Officer
-                {
-                    Id = DeviId,
-                    Name = "Devi Nair",
-                    MarketCode = "TH",
-                    Team = "Property TH",
-                    Role = "Officer"
-                },
-                new Officer
-                {
-                    Id = LinId,
-                    Name = "Lin Zhao",
-                    MarketCode = "SG",
-                    Team = "APAC Claims",
-                    Role = "Manager"
-                });
-
-            await db.SaveChangesAsync(cancellationToken);
-        }
+        var officerSeeds = new[]
+        {
+            new Officer { Id = ChenId, Name = "Chen Wei", MarketCode = "SG", Team = "Motor SG", Role = "Officer" },
+            new Officer { Id = DeviId, Name = "Devi Nair", MarketCode = "TH", Team = "Property TH", Role = "Officer" },
+            new Officer { Id = AishaId, Name = "Aisha Rahman", MarketCode = "MY", Team = "Motor MY", Role = "Officer" },
+            new Officer { Id = MayaId, Name = "Maya Chan", MarketCode = "HK", Team = "Property HK", Role = "Officer" },
+            new Officer { Id = AgusId, Name = "Agus Santoso", MarketCode = "ID", Team = "Motor ID", Role = "Officer" },
+            new Officer { Id = LinhId, Name = "Linh Nguyen", MarketCode = "VN", Team = "Property VN", Role = "Officer" },
+            new Officer { Id = LinId, Name = "Lin Zhao", MarketCode = "SG", Team = "APAC Claims", Role = "Manager" }
+        };
+        var existingOfficerIds = await db.Officers
+            .Select(officer => officer.Id)
+            .ToHashSetAsync(cancellationToken);
+        db.Officers.AddRange(officerSeeds.Where(officer => !existingOfficerIds.Contains(officer.Id)));
+        await db.SaveChangesAsync(cancellationToken);
 
         if (await db.Claims.AnyAsync(cancellationToken))
         {

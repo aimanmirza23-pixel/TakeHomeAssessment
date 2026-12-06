@@ -547,6 +547,35 @@ Prompt time below is the timestamp shown in the user's local timezone (UTC+08:00
 - `npm run build` — succeeded.
 - `npx ng test --watch=false` — 2 passed.
 
+---
+
+## Follow-up — Demo identities across all six markets (2026-12-06)
+
+Prompt time below is the timestamp shown in the user's local timezone (UTC+08:00).
+
+### Prompt log
+
+| Prompt time (UTC+08:00) | User request |
+|---|---|
+| 14:37:11.968 | Add sample IDs for claimant and officer personas covering all six markets, with one global manager. |
+
+### What changed
+
+- Added one fixed claimant and one fixed officer persona for SG, TH, MY, HK, ID and VN; retained
+  the existing additional SG claimant and one all-market manager.
+- Added each persona to the Angular header selector and the API's existing demo identity lists.
+- Made identity seeding additive and idempotent: existing demo databases receive missing identities
+  on startup without deleting or resetting their claims.
+- Updated the README and demo guide with every ID, and clarified the seed behavior in the
+  architecture documentation.
+
+### Verification
+
+- `dotnet test` — 37 passed, including checks for six-market identity coverage and additive
+  idempotent seeding into an existing database.
+- `npm run build` — succeeded.
+- `npx ng test --watch=false` — 2 passed.
+
 
 
 

@@ -136,8 +136,9 @@ exercised on every run.
 
 ## Market isolation
 
-- A claim's market must equal its claimant's market.
-- An officer may only see and act on claims in their own market.
+- A claim's incident market may differ from the claimant's home market; it determines the claim's
+  currency and which market's officer may act on it.
+- An officer may review queues in any market, but may only act on claims in their assigned market.
 - A manager may read across markets.
 - Exposure is grouped by market **and currency**; unlike currencies are never summed.
 
@@ -147,7 +148,8 @@ known limitation in ADR 004.
 ## Persistence and concurrency
 
 - SQLite file `claims.db` beside the API, created with `EnsureCreated` for the demo.
-- Seed data runs only when the database is empty, so restarts are stable.
+- Missing fixed claimant and officer identities are added on startup; the six demo claims are
+  created only when the claims table is empty.
 - `Claim.Version` is an EF concurrency token. A conflicting assignment or transition raises
   `DbUpdateConcurrencyException`, mapped to HTTP 409, so two officers cannot both pick up a claim.
 

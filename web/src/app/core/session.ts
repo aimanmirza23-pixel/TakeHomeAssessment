@@ -28,6 +28,30 @@ export const CLAIMANTS: Persona[] = [
     marketCode: 'SG',
     subtitle: 'Singapore · Property',
   },
+  {
+    id: '77777777-7777-7777-7777-777777777007',
+    name: 'Nadia Ismail',
+    marketCode: 'MY',
+    subtitle: 'Malaysia · Motor and property',
+  },
+  {
+    id: '88888888-8888-8888-8888-888888888008',
+    name: 'Wai Lam',
+    marketCode: 'HK',
+    subtitle: 'Hong Kong · Motor and property',
+  },
+  {
+    id: '99999999-9999-9999-9999-999999999009',
+    name: 'Dewi Putri',
+    marketCode: 'ID',
+    subtitle: 'Indonesia · Motor and property',
+  },
+  {
+    id: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+    name: 'Minh Tran',
+    marketCode: 'VN',
+    subtitle: 'Vietnam · Motor and property',
+  },
 ];
 
 export const OFFICERS: Persona[] = [
@@ -42,6 +66,30 @@ export const OFFICERS: Persona[] = [
     name: 'Devi Nair',
     marketCode: 'TH',
     subtitle: 'Thailand · Claims officer',
+  },
+  {
+    id: '77777777-7777-7777-7777-777777777107',
+    name: 'Aisha Rahman',
+    marketCode: 'MY',
+    subtitle: 'Malaysia · Claims officer',
+  },
+  {
+    id: '88888888-8888-8888-8888-888888888108',
+    name: 'Maya Chan',
+    marketCode: 'HK',
+    subtitle: 'Hong Kong · Claims officer',
+  },
+  {
+    id: '99999999-9999-9999-9999-999999999109',
+    name: 'Agus Santoso',
+    marketCode: 'ID',
+    subtitle: 'Indonesia · Claims officer',
+  },
+  {
+    id: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
+    name: 'Linh Nguyen',
+    marketCode: 'VN',
+    subtitle: 'Vietnam · Claims officer',
   },
 ];
 
