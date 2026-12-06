@@ -49,6 +49,8 @@ app.MapGet("/health", () => Results.Ok(new { status = "ready" }))
 
 app.MapDemoEndpoints();
 app.MapClaimantEndpoints();
+app.MapOfficerEndpoints();
+app.MapManagerEndpoints();
 
 app.Run();
 

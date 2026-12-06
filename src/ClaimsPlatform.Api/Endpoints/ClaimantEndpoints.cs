@@ -1,4 +1,4 @@
-using ClaimsPlatform.Api.Contracts;
+﻿using ClaimsPlatform.Api.Contracts;
 using ClaimsPlatform.Api.Data;
 using ClaimsPlatform.Api.Domain;
 using Microsoft.EntityFrameworkCore;
@@ -46,13 +46,13 @@ public static class ClaimantEndpoints
 
         if (claimant is null)
         {
-            return Problem(StatusCodes.Status404NotFound, "Claimant not found",
+            return ClaimEndpointHelpers.Problem(StatusCodes.Status404NotFound, "Claimant not found",
                 "No claimant exists with that id.");
         }
 
         if (!string.Equals(claimant.MarketCode, request.MarketCode, StringComparison.OrdinalIgnoreCase))
         {
-            return Problem(StatusCodes.Status403Forbidden, "Market mismatch",
+            return ClaimEndpointHelpers.Problem(StatusCodes.Status403Forbidden, "Market mismatch",
                 $"{claimant.Name} belongs to {claimant.MarketCode}, not {request.MarketCode}.");
         }
 
@@ -74,10 +74,10 @@ public static class ClaimantEndpoints
         ClaimsDbContext db,
         CancellationToken cancellationToken)
     {
-        var claim = await LoadClaimAsync(db, claimId, cancellationToken);
+        var claim = await ClaimEndpointHelpers.LoadClaimAsync(db, claimId, cancellationToken);
 
         return claim is null
-            ? Problem(StatusCodes.Status404NotFound, "Claim not found", "No claim exists with that id.")
+            ? ClaimEndpointHelpers.Problem(StatusCodes.Status404NotFound, "Claim not found", "No claim exists with that id.")
             : Results.Ok(claim.ToDetail());
     }
 
@@ -89,7 +89,7 @@ public static class ClaimantEndpoints
         var exists = await db.Claimants.AnyAsync(x => x.Id == claimantId, cancellationToken);
         if (!exists)
         {
-            return Problem(StatusCodes.Status404NotFound, "Claimant not found",
+            return ClaimEndpointHelpers.Problem(StatusCodes.Status404NotFound, "Claimant not found",
                 "No claimant exists with that id.");
         }
 
@@ -110,10 +110,10 @@ public static class ClaimantEndpoints
         ClaimsDbContext db,
         CancellationToken cancellationToken)
     {
-        var claim = await LoadClaimAsync(db, claimId, cancellationToken);
+        var claim = await ClaimEndpointHelpers.LoadClaimAsync(db, claimId, cancellationToken);
         if (claim is null)
         {
-            return Problem(StatusCodes.Status404NotFound, "Claim not found", "No claim exists with that id.");
+            return ClaimEndpointHelpers.Problem(StatusCodes.Status404NotFound, "Claim not found", "No claim exists with that id.");
         }
 
         var claimant = await db.Claimants
@@ -121,7 +121,7 @@ public static class ClaimantEndpoints
 
         if (claimant is null)
         {
-            return Problem(StatusCodes.Status404NotFound, "Claimant not found",
+            return ClaimEndpointHelpers.Problem(StatusCodes.Status404NotFound, "Claimant not found",
                 "No claimant exists with that id.");
         }
 
@@ -130,19 +130,4 @@ public static class ClaimantEndpoints
 
         return Results.Ok(claim.ToDetail());
     }
-
-    private static Task<Claim?> LoadClaimAsync(
-        ClaimsDbContext db,
-        Guid claimId,
-        CancellationToken cancellationToken) =>
-        db.Claims
-            .Include(claim => claim.Claimant)
-            .Include(claim => claim.AssignedOfficer)
-            .Include(claim => claim.InformationRequests)
-            .Include(claim => claim.Timeline)
-            .AsSplitQuery()
-            .SingleOrDefaultAsync(claim => claim.Id == claimId, cancellationToken);
-
-    private static IResult Problem(int statusCode, string title, string detail) =>
-        Results.Problem(statusCode: statusCode, title: title, detail: detail);
 }
