@@ -197,5 +197,55 @@ Phase 3 — the claimant HTTP surface: submit, track, list, respond, and decisio
 ### Next
 Phase 4 — officer queue, assignment conflict handling, assessment, decisions, workload and exposure.
 
+---
+
+## Phase 4 — Officer and manager surface (2026-12-06)
+
+**Goal:** staff can run the claim end to end, and a manager can read live workload and exposure.
+
+### What I asked the AI
+- Add a filterable queue, assignment, information request, assessment and decision endpoints.
+- Add workload per officer and a portfolio exposure summary by market.
+- Keep market isolation enforced on every mutation.
+
+### What I accepted
+- One `GET /api/claims` with `status`, `marketCode`, `assignedOfficerId`, `unassigned` and `take`.
+  The officer queue and the manager list share it instead of duplicating read models.
+- Explicit actor ids in request bodies (`officerId`), consistent with ADR 004.
+- Workload and exposure derived from current claims rather than stored snapshots.
+- Exposure grouped by market **and** currency; unlike currencies are never added together.
+- Domain guards do the work: assignment checks role and market, assessment requires the assigned
+  officer, decision requires an assessment.
+
+### What I challenged
+- SQLite cannot `SUM(decimal)`. Rather than weaken the domain to `double`, the manager and
+  workload aggregates load the small working set and sum in memory. The trade-off is documented
+  in the endpoint and scales badly beyond a demo; a production build would store minor units.
+- The queue sorts by `ReportedAt` in SQL. That only works because Phase 3 added the
+  `DateTimeOffset` converter; without it the query would throw at runtime.
+- A second assignment currently returns 409 through the domain guard. The concurrency token also
+  covers the true race, where both requests load the claim before either saves.
+
+### What I overrode
+- A `WorkloadSnapshot` table and scheduled rollup → derived queries. The snapshot would need a
+  scheduler, a staleness policy, and backfill logic for a six-claim demo.
+- Separate `GET /officer/{id}/queue` and `GET /manager/claims` endpoints → one filterable queue.
+
+### Verification
+- `dotnet build` — 0 warnings, 0 errors.
+- `dotnet test` — 27 passed, 0 failed (7 new officer and manager tests).
+- Test coverage includes double assignment, cross-market assignment, assess-before-pickup, and
+  exposure totals reconciling with the open-claim count.
+
+### Commits
+- `feat(api): officer queue, assignment and decision endpoints`
+- `feat(api): workload and liability exposure summaries`
+- `test(api): cover officer workflow and manager exposure`
+- `refactor(api): share claim loading and problem helpers`
+
+### Next
+Phase 5 — the transactional outbox and optional Kafka publisher.
+
+
 
 
