@@ -13,6 +13,10 @@ public sealed class ClaimsDbContext(DbContextOptions<ClaimsDbContext> options) :
 
     public DbSet<Claim> Claims => Set<Claim>();
 
+    public DbSet<ClaimEvidence> ClaimEvidence => Set<ClaimEvidence>();
+
+    public DbSet<ClaimEvidenceFile> ClaimEvidenceFiles => Set<ClaimEvidenceFile>();
+
     public DbSet<OutboxMessage> Outbox => Set<OutboxMessage>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
@@ -101,6 +105,33 @@ public sealed class ClaimsDbContext(DbContextOptions<ClaimsDbContext> options) :
             entity.Property(x => x.Event).IsRequired().HasMaxLength(120);
             entity.Property(x => x.Detail).HasMaxLength(2000);
             entity.Property(x => x.Actor).IsRequired().HasMaxLength(120);
+        });
+
+        modelBuilder.Entity<ClaimEvidence>(entity =>
+        {
+            entity.ToTable("ClaimEvidence");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).ValueGeneratedNever();
+            entity.Property(x => x.FileName).IsRequired().HasMaxLength(255);
+            entity.Property(x => x.Length).IsRequired();
+            entity.Property(x => x.UploadedBy).IsRequired().HasMaxLength(120);
+            entity.HasIndex(x => x.ClaimId);
+            entity.HasOne<Claim>()
+                .WithMany(x => x.Evidence)
+                .HasForeignKey(x => x.ClaimId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<ClaimEvidenceFile>(entity =>
+        {
+            entity.ToTable("ClaimEvidenceFiles");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).ValueGeneratedNever();
+            entity.Property(x => x.Content).IsRequired();
+            entity.HasOne<ClaimEvidence>()
+                .WithOne()
+                .HasForeignKey<ClaimEvidenceFile>(x => x.Id)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<OutboxMessage>(entity =>

@@ -83,10 +83,13 @@ The header persona selector uses these identities. Selection is remembered in `l
 3. Keep **Singapore** as the incident market, or choose another market such as **Thailand** to
    demonstrate a claim filed while travelling.
 4. Enter incident date `2026-12-01`, a short description, and an estimated liability of `2750`.
-5. Submit. The new claim appears at the top of the list with status **Submitted**, a generated
+5. Optionally add supporting evidence in any file format. Each file can be up to 25 MB and each
+   claim can have up to 5 files total. This demo stores uploads locally; use fictional data only
+   and do not upload sensitive real-world documents.
+6. Submit. The new claim appears at the top of the list with status **Submitted**, a generated
    reference such as `CLM-SG-20261206-A42EA4`, and a confirmation message.
-6. Click the claim. The detail panel shows the description, reserve amount and first timeline
-   entry.
+7. Click the claim. The detail panel shows the description, reserve amount, first timeline entry
+   and downloadable evidence.
 
 **What this proves:** market-scoped submission, reference generation, reserve calculation, a
 transactional outbox row, and the claimant's own list.
@@ -110,9 +113,10 @@ on assignment, the state guard that prevents a second pick-up, and the live chan
 1. With the claim open as Chen, click **Request information**.
 2. Ask for a repair quote and photos, then send.
 3. Switch to **Claimant** and choose Bob Lim. Open the claim marked **Information needed**.
-4. Type a response and click **Send response**.
+4. Type a response, optionally attach evidence in any format, and click **Send response**.
 
-The claim returns to **Under review**, and both timelines record the exchange.
+The claim returns to **Under review**, both timelines record the exchange, and uploaded files
+appear under **Evidence** for the claimant and reviewing officer.
 
 **What this proves:** the information-request sub-entity, ownership checks (another claimant gets
 403), state transitions, and readable history.
@@ -186,6 +190,8 @@ request and response shapes.
 | Devi (TH) picks up an SG claim | `403` |
 | Assess before assignment | `409` |
 | Unknown claim id | `404` |
+| Upload a zero-byte or over-25-MB file | `400` |
+| Upload more than 5 files to a claim | `400` |
 
 ## Evidence
 

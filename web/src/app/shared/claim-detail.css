@@ -191,6 +191,33 @@
   font-size: 11.5px;
 }
 
+.evidence-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.evidence-list li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  overflow-wrap: anywhere;
+}
+
+.evidence-list a {
+  color: var(--brand);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.evidence-list .muted {
+  font-size: 11.5px;
+}
+
 .timeline {
   position: relative;
   display: flex;

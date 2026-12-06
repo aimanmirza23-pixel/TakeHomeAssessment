@@ -43,6 +43,8 @@ erDiagram
     OFFICER ||--o{ CLAIM : handles
     CLAIM ||--o{ INFORMATION_REQUEST : has
     CLAIM ||--o{ TIMELINE_ENTRY : records
+    CLAIM ||--o{ CLAIM_EVIDENCE : includes
+    CLAIM_EVIDENCE ||--|| CLAIM_EVIDENCE_FILE : stores
     CLAIM ||--o{ OUTBOX_MESSAGE : emits
 
     CLAIM {
@@ -80,10 +82,28 @@ erDiagram
         string actor
         datetime at
     }
+    CLAIM_EVIDENCE {
+        guid id PK
+        guid claimId FK
+        guid informationRequestId
+        string fileName
+        long length
+        datetime uploadedAt
+    }
+    CLAIM_EVIDENCE_FILE {
+        guid id PK,FK
+        blob content
+    }
 ```
 
 Officers and managers are staff records. A manager has no market restriction; an officer is
-bound to one market.
+bound to one market. Evidence metadata is returned with claim detail, while binary contents are
+stored in a separate SQLite table so ordinary detail reads do not load file bytes.
+
+Claimants can attach evidence during submission or when replying to an information request. Any
+file format is accepted, with a 25 MB per-file limit and 5 files per claim. Downloads are served
+as attachments with a generic binary content type. The demo has no authentication or malware
+scanning and must only be used with fictional, non-sensitive files.
 
 ## Claim lifecycle
 
@@ -147,7 +167,8 @@ known limitation in ADR 004.
 
 ## Persistence and concurrency
 
-- SQLite file `claims.db` beside the API, created with `EnsureCreated` for the demo.
+- SQLite file `claims.db` beside the API, created with `EnsureCreated` for the demo. The evidence
+  tables are also created idempotently at startup so existing demo databases can accept uploads.
 - Missing fixed claimant and officer identities are added on startup; the six demo claims are
   created only when the claims table is empty.
 - `Claim.Version` is an EF concurrency token. A conflicting assignment or transition raises
@@ -162,6 +183,7 @@ known limitation in ADR 004.
 
 ## Explicit cuts
 
-Authentication, document upload, notifications, multi-service deployment, Docker/Aspire,
-Testcontainers, currency conversion, historical event sourcing, and hosted deployment. Each cut is
-either in `docs/decisions/` or the README, and each is a deliberate trade for the five-hour cap.
+Authentication, malware scanning, object storage, notifications, multi-service deployment,
+Docker/Aspire, Testcontainers, currency conversion, historical event sourcing, and hosted
+deployment. Each cut is either in `docs/decisions/` or the README, and each is a deliberate trade
+for the five-hour cap.

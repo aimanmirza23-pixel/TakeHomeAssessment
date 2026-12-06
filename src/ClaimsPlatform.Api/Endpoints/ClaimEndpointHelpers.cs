@@ -15,6 +15,7 @@ internal static class ClaimEndpointHelpers
             .Include(claim => claim.Claimant)
             .Include(claim => claim.AssignedOfficer)
             .Include(claim => claim.InformationRequests)
+            .Include(claim => claim.Evidence)
             .Include(claim => claim.Timeline)
             .AsSplitQuery()
             .SingleOrDefaultAsync(claim => claim.Id == claimId, cancellationToken);

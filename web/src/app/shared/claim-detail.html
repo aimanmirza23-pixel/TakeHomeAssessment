@@ -93,6 +93,23 @@
     </section>
   }
 
+  @if (claim().evidence.length > 0) {
+    <section class="block">
+      <span class="section-label">Evidence</span>
+      <ul class="evidence-list">
+        @for (item of claim().evidence; track item.id) {
+          <li>
+            <a [href]="item.downloadUrl" [download]="item.fileName">{{ item.fileName }}</a>
+            <span class="muted">{{ evidenceSize(item.length) }} · {{ item.uploadedBy }} · {{ dateTime(item.uploadedAt) }}</span>
+            <span class="muted">
+              {{ item.informationRequestId ? 'Uploaded with an information-request reply' : 'Submitted with the claim' }}
+            </span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
   <section class="block">
     <span class="section-label">Timeline</span>
     <ol class="timeline">

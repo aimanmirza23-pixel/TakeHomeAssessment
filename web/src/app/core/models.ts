@@ -33,6 +33,16 @@ export interface TimelineEntry {
   at: string;
 }
 
+export interface ClaimEvidence {
+  id: string;
+  fileName: string;
+  length: number;
+  uploadedBy: string;
+  uploadedAt: string;
+  informationRequestId: string | null;
+  downloadUrl: string;
+}
+
 export interface Assessment {
   assessedAmount: number;
   notes: string;
@@ -77,6 +87,7 @@ export interface ClaimDetail {
   assessment: Assessment | null;
   decision: Decision | null;
   informationRequests: InformationRequest[];
+  evidence: ClaimEvidence[];
   timeline: TimelineEntry[];
 }
 

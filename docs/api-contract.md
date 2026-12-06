@@ -20,6 +20,7 @@ Base URL in development: `http://localhost:5080`. Swagger UI: `/swagger`. OpenAP
 | 403 | Actor does not own the claim, or officer/claim markets differ |
 | 404 | Claim, claimant, officer, or information request not found |
 | 409 | Illegal transition, claim already assigned, or concurrency conflict |
+| 413 | Request exceeds the upload request limit |
 
 ### Problem details
 
@@ -88,6 +89,15 @@ Base URL in development: `http://localhost:5080`. Swagger UI: `/swagger`. OpenAP
 Returns `201` with a claim detail. `marketCode` is the incident market and can differ from the
 claimant's home market; it determines the claim's currency and officer queue.
 
+### `POST /api/claims/with-evidence`
+
+Accepts `multipart/form-data` using the same claim fields as `POST /api/claims`, plus zero or more
+repeated `evidence` file fields. Any file format is accepted. Each file must be non-empty and no
+larger than 25 MB; each claim can contain up to 5 files total.
+
+The claimant UI uses this endpoint when evidence is selected. If no files are selected, the
+existing JSON `POST /api/claims` endpoint remains available.
+
 ### `GET /api/claims/{claimId}`
 
 Returns the claim detail below.
@@ -107,6 +117,16 @@ Returns summaries ordered by `reportedAt` descending.
 ```
 
 Returns the updated claim detail. The claim moves back to `UnderReview`.
+
+### `POST /api/claims/{claimId}/information-responses/with-evidence`
+
+Accepts `multipart/form-data` with `claimantId`, `informationRequestId`, `response`, and zero or
+more repeated `evidence` file fields. It follows the same format, size, and per-claim file limits
+as claim submission.
+
+### `GET /api/claims/{claimId}/evidence/{evidenceId}`
+
+Downloads the specified file as `application/octet-stream` with an attachment filename.
 
 ## Officer
 
@@ -236,6 +256,17 @@ Requires `Assessed` and the assigned officer. `outcome` is `Settled` or `Rejecte
       "response": "Uploaded to the claim reference.",
       "respondedAt": "2026-11-27T01:00:00Z",
       "isOpen": false
+    }
+  ],
+  "evidence": [
+    {
+      "id": "dddddddd-0000-0000-0000-000000000001",
+      "fileName": "repair-quote.pdf",
+      "length": 24576,
+      "uploadedBy": "Alice Tan",
+      "uploadedAt": "2026-11-27T01:00:00Z",
+      "informationRequestId": null,
+      "downloadUrl": "/api/claims/aaaaaaaa-0000-0000-0000-000000000002/evidence/dddddddd-0000-0000-0000-000000000001"
     }
   ],
   "timeline": [

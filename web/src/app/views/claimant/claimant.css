@@ -42,6 +42,27 @@
   margin-bottom: 16px;
 }
 
+.evidence-selection {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0 0;
+  padding-left: 18px;
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.evidence-selection li {
+  overflow-wrap: anywhere;
+}
+
+.evidence-selection span {
+  color: var(--muted);
+}
+
+.evidence-field {
+  gap: 6px;
+}
+
 .claims-card {
   overflow: hidden;
 }

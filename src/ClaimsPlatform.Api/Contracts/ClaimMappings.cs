@@ -51,6 +51,17 @@ public static class ClaimMappings
                 request.RespondedAt,
                 request.IsOpen))
             .ToList(),
+        claim.Evidence
+            .OrderBy(evidence => evidence.UploadedAt)
+            .Select(evidence => new ClaimEvidenceView(
+                evidence.Id,
+                evidence.FileName,
+                evidence.Length,
+                evidence.UploadedBy,
+                evidence.UploadedAt,
+                evidence.InformationRequestId,
+                $"/api/claims/{claim.Id}/evidence/{evidence.Id}"))
+            .ToList(),
         claim.Timeline
             .OrderBy(entry => entry.At)
             .Select(entry => new TimelineEntryView(

@@ -24,7 +24,7 @@ See [`test-results.txt`](test-results.txt) for the recorded output.
 | Suite | Tests | Covers |
 |---|---|---|
 | Domain lifecycle | 14 | submit, assign, request/provide information, assess, decide, guards, terminal state |
-| Claimant API | 6 | submit/track/list, cross-market travel incidents, list scoping, ownership, 404 |
+| Claimant API | 9 | submit/track/list, cross-market travel incidents, evidence uploads/downloads, upload limits, information-request attachments, list scoping, ownership, 404 |
 | Officer and manager API | 8 | filters, newest-first ordering, assignment conflicts, cross-market guard, assess-before-pickup, workload, exposure |
 | Outbox | 2 | event staged in the same transaction, dispatcher marks rows published |
 | Live updates | 3 | claim detail updates, portfolio stream on submission, unknown claim returns 404 |
@@ -32,7 +32,7 @@ See [`test-results.txt`](test-results.txt) for the recorded output.
 | Seed data | 1 | adds missing identities to an existing database without duplication |
 | Angular shell | 2 | shell renders product name and all three workspaces |
 
-Total: **37 API/integration tests + 2 Angular tests, all passing.**
+Total: **40 API/integration tests + 2 Angular tests, all passing.**
 
 Screenshots are from the original Phase 8 capture. The later incident-market selector and
 cross-market officer review flow are documented in the current demo guide.

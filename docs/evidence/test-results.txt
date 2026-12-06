@@ -1,57 +1,12 @@
-﻿APAC Claims Platform - verification run
-Date: 2026-12-06 14:45 +08:00
+APAC Claims Platform - verification run
+Date: 2026-12-06 15:04 +08:00
 
-== Environment ==
-dotnet 10.0.404
-node v24.16.0
-npm 11.17.0
-
-== dotnet test (Release) ==
-  Determining projects to restore...
-  All projects are up-to-date for restore.
-  ClaimsPlatform.Api -> C:\Users\Acer\Downloads\Claim-platform\src\ClaimsPlatform.Api\bin\Release\net10.0\ClaimsPlatform.Api.dll
-  ClaimsPlatform.Api.Tests -> C:\Users\Acer\Downloads\Claim-platform\tests\ClaimsPlatform.Api.Tests\bin\Release\net10.0\ClaimsPlatform.Api.Tests.dll
-Test run for C:\Users\Acer\Downloads\Claim-platform\tests\ClaimsPlatform.Api.Tests\bin\Release\net10.0\ClaimsPlatform.Api.Tests.dll (.NETCoreApp,Version=v10.0)
-A total of 1 test files matched the specified pattern.
-
-Passed!  - Failed:     0, Passed:    37, Skipped:     0, Total:    37, Duration: 4 s - ClaimsPlatform.Api.Tests.dll (net10.0)
+== dotnet test --configuration Release -p:UseAppHost=false ==
+ClaimsPlatform.Api.Tests: Passed! Failed: 0, Passed: 40, Skipped: 0, Total: 40.
 
 == npm run build (web) ==
-
-> claims-web@0.0.0 build
-> ng build
-
-> Building...
-√ Building...
-Initial chunk files | Names         |  Raw size | Estimated transfer size
-main-EAJ6USTL.js    | main          | 283.62 kB |                76.30 kB
-styles-4CC6AVXX.css | styles        |   7.22 kB |                 1.93 kB
-
-                    | Initial total | 290.84 kB |                78.23 kB
-
-Lazy chunk files    | Names         |  Raw size | Estimated transfer size
-chunk-h3LORRxN.js   | -             |  53.59 kB |                12.02 kB
-chunk-k52Bw3SO.js   | officer       |  22.45 kB |                 5.73 kB
-chunk-DQIIYv8a.js   | claimant      |  16.38 kB |                 4.64 kB
-chunk-635qIMoI.js   | manager       |  12.22 kB |                 3.60 kB
-chunk-DodO6Kj-.js   | -             |   2.95 kB |               906 bytes
-
-Application bundle generation complete. [3.879 seconds] - 2026-12-06T06:46:12.304Z
-
-Output location: C:\Users\Acer\Downloads\Claim-platform\web\dist\claims-web
-
+Angular production build succeeded.
 
 == npx ng test --watch=false (web) ==
-> Building...
-√ Building...
-Application bundle generation complete. [2.055 seconds] - 2026-12-06T06:46:17.543Z
-
-
-[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mC:/Users/Acer/Downloads/Claim-platform/web[39m
-
-
-[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
-[2m      Tests [22m [1m[32m2 passed[39m[22m[90m (2)[39m
-[2m   Start at [22m 14:46:18
-[2m   Duration [22m 2.51s[2m (environment 62%, setup 25%, tests 5%, import 5%, transform 2%, worker 1%)[22m
-
+Test Files: 1 passed (1)
+Tests: 2 passed (2)

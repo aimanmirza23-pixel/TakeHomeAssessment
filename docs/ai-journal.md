@@ -576,6 +576,42 @@ Prompt time below is the timestamp shown in the user's local timezone (UTC+08:00
 - `npm run build` — succeeded.
 - `npx ng test --watch=false` — 2 passed.
 
+---
+
+## Follow-up — Evidence uploads in any format (2026-12-06)
+
+### Prompt log
+
+| Prompt time (UTC+08:00) | User request |
+|---|---|
+| 14:53:35.135 | Add a section for uploading evidence files in any format. |
+| 15:11:11.374 | Commit the evidence-upload changes to GitHub. |
+
+### Scope confirmed
+
+- Enable uploads both when submitting a claim and when replying to an officer's information
+  request.
+- Accept any file format, with a maximum of 25 MB per file and 5 files per claim.
+
+### What changed
+
+- Added evidence selectors to the claimant submission and information-reply forms. Claimants see
+  selected filenames, file sizes and upload limits.
+- Added multipart API routes for claim submissions and information replies, plus a download route.
+  Evidence metadata is returned in claim detail for claimant and officer review.
+- Store evidence bytes separately from metadata in SQLite. Create the evidence tables idempotently
+  at startup so existing local databases gain the feature without a reset.
+- Serve downloads as generic attachments, cap request payloads, and document the demo's lack of
+  authentication and malware scanning. The UI warns against uploading sensitive real documents.
+- Updated the README, API contract, architecture, demo guide and verification evidence.
+
+### Verification
+
+- `dotnet test --configuration Release -p:UseAppHost=false` — 40 passed, including any-format
+  uploads, downloads, information-request attachments and file-limit rejection.
+- `npm run build` — succeeded.
+- `npx ng test --watch=false` — 2 passed.
+
 
 
 

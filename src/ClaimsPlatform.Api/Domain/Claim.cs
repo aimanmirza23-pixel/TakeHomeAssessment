@@ -49,6 +49,23 @@ public sealed class ClaimTimelineEntry
     public DateTimeOffset At { get; set; }
 }
 
+public sealed class ClaimEvidence
+{
+    public Guid Id { get; set; }
+    public Guid ClaimId { get; set; }
+    public Guid? InformationRequestId { get; set; }
+    public string FileName { get; set; } = string.Empty;
+    public long Length { get; set; }
+    public string UploadedBy { get; set; } = string.Empty;
+    public DateTimeOffset UploadedAt { get; set; }
+}
+
+public sealed class ClaimEvidenceFile
+{
+    public Guid Id { get; set; }
+    public byte[] Content { get; set; } = [];
+}
+
 public sealed class Claim
 {
     private Claim()
@@ -86,6 +103,7 @@ public sealed class Claim
 
     public List<InformationRequest> InformationRequests { get; private set; } = [];
     public List<ClaimTimelineEntry> Timeline { get; private set; } = [];
+    public List<ClaimEvidence> Evidence { get; private set; } = [];
 
     public static Claim Create(
         Claimant claimant,

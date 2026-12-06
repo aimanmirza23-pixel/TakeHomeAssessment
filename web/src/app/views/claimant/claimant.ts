@@ -37,6 +37,8 @@ export class ClaimantView implements OnDestroy {
   protected readonly responding = signal(false);
   protected readonly selectedId = signal<string | null>(null);
   protected readonly responseText = signal('');
+  protected readonly draftEvidence = signal<File[]>([]);
+  protected readonly responseEvidence = signal<File[]>([]);
   protected readonly live = signal(false);
 
   protected readonly money = money;
@@ -66,6 +68,9 @@ export class ClaimantView implements OnDestroy {
   protected readonly openRequests = computed(
     () => this.detail()?.informationRequests.filter((request) => request.isOpen) ?? [],
   );
+  protected readonly remainingEvidence = computed(
+    () => Math.max(0, 5 - (this.detail()?.evidence.length ?? 0)),
+  );
 
   private lastLoadedClaimant: string | null = null;
   private liveSubscription?: Subscription;
@@ -82,6 +87,7 @@ export class ClaimantView implements OnDestroy {
       this.stopWatching();
       this.selectedId.set(null);
       this.detail.set(null);
+      this.responseEvidence.set([]);
       this.notice.set(null);
       this.loadClaims(claimantId, true);
     });
@@ -95,6 +101,7 @@ export class ClaimantView implements OnDestroy {
     this.showForm.update((open) => !open);
     if (this.showForm()) {
       this.draft = this.emptyDraft(this.session.currentClaimant().marketCode);
+      this.draftEvidence.set([]);
     }
     this.error.set(null);
     this.notice.set(null);
@@ -103,6 +110,10 @@ export class ClaimantView implements OnDestroy {
   protected select(claim: ClaimSummary): void {
     this.selectedId.set(claim.id);
     this.detail.set(null);
+    this.responseEvidence.set([]);
+    if (this.responseEvidenceInput) {
+      this.responseEvidenceInput.value = '';
+    }
     this.watch(claim.id);
     this.loadDetail(claim.id);
   }
@@ -119,19 +130,20 @@ export class ClaimantView implements OnDestroy {
     const claimant = this.session.currentClaimant();
 
     this.api
-      .submitClaim({
+      .submitClaimWithEvidence({
         claimantId: claimant.id,
         marketCode: this.draft.marketCode,
         type: this.draft.type,
         incidentDate: this.draft.incidentDate,
         description: this.draft.description.trim(),
         estimatedLiability: Number(this.draft.estimatedLiability),
-      })
+      }, this.draftEvidence())
       .subscribe({
         next: (created) => {
           this.submitting.set(false);
           this.showForm.set(false);
           this.draft = this.emptyDraft();
+          this.draftEvidence.set([]);
           this.notice.set(`Claim ${created.referenceNumber} submitted. We will keep you posted.`);
           this.selectedId.set(created.id);
           this.detail.set(created);
@@ -160,15 +172,19 @@ export class ClaimantView implements OnDestroy {
     this.error.set(null);
 
     this.api
-      .provideInformation(claim.id, {
+      .provideInformationWithEvidence(claim.id, {
         claimantId: this.session.claimantId(),
         informationRequestId: requestId,
         response: text,
-      })
+      }, this.responseEvidence())
       .subscribe({
         next: (updated) => {
           this.responding.set(false);
           this.responseText.set('');
+          this.responseEvidence.set([]);
+          if (this.responseEvidenceInput) {
+            this.responseEvidenceInput.value = '';
+          }
           this.detail.set(updated);
           this.notice.set('Thanks â€” your response is with the claims officer.');
           this.loadClaims(this.session.claimantId(), false);
@@ -182,6 +198,28 @@ export class ClaimantView implements OnDestroy {
 
   protected isClosed(status: ClaimSummary['status']): boolean {
     return status === 'Settled' || status === 'Rejected';
+  }
+
+  protected setDraftEvidence(event: Event): void {
+    const files = this.readEvidenceFiles(event, 0);
+    if (files) {
+      this.draftEvidence.set(files);
+    } else {
+      this.draftEvidence.set([]);
+    }
+  }
+
+  protected setResponseEvidence(event: Event): void {
+    const files = this.readEvidenceFiles(event, this.detail()?.evidence.length ?? 0);
+    if (files) {
+      this.responseEvidence.set(files);
+    } else {
+      this.responseEvidence.set([]);
+    }
+  }
+
+  protected evidenceSize(bytes: number): string {
+    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
   }
 
   protected trackById(_: number, claim: ClaimSummary): string {
@@ -278,6 +316,36 @@ export class ClaimantView implements OnDestroy {
       description: '',
       estimatedLiability: 1500,
     };
+  }
+
+  private responseEvidenceInput: HTMLInputElement | null = null;
+
+  private readEvidenceFiles(event: Event, existingCount: number): File[] | null {
+    if (!(event.target instanceof HTMLInputElement)) {
+      return null;
+    }
+
+    const input = event.target;
+    if (input.id.startsWith('response-evidence')) {
+      this.responseEvidenceInput = input;
+    }
+
+    const files = Array.from(input.files ?? []);
+    const maximumBytes = 25 * 1024 * 1024;
+    if (existingCount + files.length > 5) {
+      this.error.set('A claim can have up to 5 evidence files in total.');
+      input.value = '';
+      return null;
+    }
+
+    if (files.some((file) => file.size === 0 || file.size > maximumBytes)) {
+      this.error.set('Each evidence file must be larger than 0 bytes and no more than 25 MB.');
+      input.value = '';
+      return null;
+    }
+
+    this.error.set(null);
+    return files;
   }
 
   private describeError(err: unknown): string {

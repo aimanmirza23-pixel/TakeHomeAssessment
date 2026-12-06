@@ -36,10 +36,40 @@ export class ClaimsApi {
     return this.http.post<ClaimDetail>(`${this.base}/claims`, body);
   }
 
+  submitClaimWithEvidence(body: SubmitClaimRequest, files: File[]): Observable<ClaimDetail> {
+    const form = new FormData();
+    form.append('claimantId', body.claimantId);
+    form.append('marketCode', body.marketCode);
+    form.append('type', body.type);
+    form.append('incidentDate', body.incidentDate);
+    form.append('description', body.description);
+    form.append('estimatedLiability', String(body.estimatedLiability));
+    files.forEach((file) => form.append('evidence', file, file.name));
+
+    return this.http.post<ClaimDetail>(`${this.base}/claims/with-evidence`, form);
+  }
+
   provideInformation(claimId: string, body: ProvideInformationRequest): Observable<ClaimDetail> {
     return this.http.post<ClaimDetail>(
       `${this.base}/claims/${claimId}/information-responses`,
       body,
+    );
+  }
+
+  provideInformationWithEvidence(
+    claimId: string,
+    body: ProvideInformationRequest,
+    files: File[],
+  ): Observable<ClaimDetail> {
+    const form = new FormData();
+    form.append('claimantId', body.claimantId);
+    form.append('informationRequestId', body.informationRequestId);
+    form.append('response', body.response);
+    files.forEach((file) => form.append('evidence', file, file.name));
+
+    return this.http.post<ClaimDetail>(
+      `${this.base}/claims/${claimId}/information-responses/with-evidence`,
+      form,
     );
   }
 

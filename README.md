@@ -15,7 +15,7 @@ runnable local app, and evidence of how AI was directed, challenged, and overrid
 
 Functional scope:
 
-- **Claimant** — report an incident, track a claim, respond to an information request, receive a decision.
+- **Claimant** — report an incident, attach evidence in any file format, track a claim, respond to an information request with more evidence, and receive a decision.
 - **Officer** — pick up an incoming claim, review and assess it, progress it to settlement or rejection, see team workload.
 - **Manager** — real-time outstanding claims and liability exposure across markets.
 
@@ -70,6 +70,9 @@ manager summary refresh over SSE when a claim is submitted or changed. The dev s
 `/api` to the API, so both processes are needed for the UI.
 Officers can change the **Review market** filter to inspect other market queues; those claims are
 read-only unless the selected officer persona belongs to that market.
+Claimants can attach any file format when submitting a claim or replying to an officer. Each file
+is limited to 25 MB, with up to 5 files per claim; attached files are available for download in
+claim detail.
 
 | Endpoint | URL |
 |---|---|
@@ -147,10 +150,16 @@ existing database; no reset is needed. Delete `claims.db` only to reset the demo
 The full walkthrough, including expected failure cases, is in [`docs/demo-guide.md`](docs/demo-guide.md).
 Screenshots and recorded test output live in [`docs/evidence`](docs/evidence/README.md).
 
+## Evidence upload limits
+
+Evidence accepts any file extension and MIME type, up to 25 MB per file and 5 files per claim.
+Files are stored in the local SQLite database. This is a local demo without authentication or
+malware scanning; use fictional data and do not upload sensitive real-world documents.
+
 ## Deliberately out of scope
 
-Authentication and SSO, document upload, notifications, multi-service deployment, Docker and
-Aspire orchestration, currency conversion, production migrations, and any hosted demo.
+Authentication and SSO, malware scanning, object storage, notifications, multi-service deployment,
+Docker and Aspire orchestration, currency conversion, production migrations, and any hosted demo.
 These are cuts, not omissions; each is recorded in `docs/decisions/`.
 
 ## Repository map

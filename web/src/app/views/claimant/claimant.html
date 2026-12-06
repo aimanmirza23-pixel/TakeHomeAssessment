@@ -114,6 +114,29 @@
             <span class="field-hint">In {{ draft.marketCode === 'SG' ? 'SGD' : draft.marketCode === 'MY' ? 'MYR' : draft.marketCode === 'TH' ? 'THB' : draft.marketCode === 'HK' ? 'HKD' : draft.marketCode === 'ID' ? 'IDR' : 'VND' }}</span>
           </div>
 
+          <div class="field span-2">
+            <label for="claim-evidence">Supporting evidence</label>
+            <input
+              id="claim-evidence"
+              type="file"
+              multiple
+              accept="*/*"
+              [disabled]="submitting()"
+              (change)="setDraftEvidence($event)"
+            />
+            <span class="field-hint">
+              Any file format · up to 25 MB per file · maximum 5 files per claim.
+              Demo only: don’t upload sensitive real-world documents.
+            </span>
+            @if (draftEvidence().length > 0) {
+              <ul class="evidence-selection">
+                @for (file of draftEvidence(); track $index) {
+                  <li>{{ file.name }} <span>{{ evidenceSize(file.size) }}</span></li>
+                }
+              </ul>
+            }
+          </div>
+
           <div class="form-actions span-2">
             <button type="button" class="btn btn-secondary" (click)="toggleForm()">Cancel</button>
             <button type="submit" class="btn btn-primary" [disabled]="submitting() || claimForm.invalid">
@@ -189,6 +212,26 @@
                   (ngModelChange)="responseText.set($event)"
                   [name]="'response-' + request.id"
                 ></textarea>
+                <label class="field evidence-field">
+                  <span>
+                    Attach evidence (any file format, up to 25 MB each; {{ remainingEvidence() }} file slots remaining)
+                  </span>
+                  <input
+                    [id]="'response-evidence-' + request.id"
+                    type="file"
+                    multiple
+                    accept="*/*"
+                    [disabled]="responding()"
+                    (change)="setResponseEvidence($event)"
+                  />
+                </label>
+                @if (responseEvidence().length > 0) {
+                  <ul class="evidence-selection">
+                    @for (file of responseEvidence(); track $index) {
+                      <li>{{ file.name }} <span>{{ evidenceSize(file.size) }}</span></li>
+                    }
+                  </ul>
+                }
                 <button
                   type="button"
                   class="btn btn-primary btn-sm"
