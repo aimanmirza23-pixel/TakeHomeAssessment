@@ -10,17 +10,23 @@ locally with fictional data; there is no login and no external service.
 
 ## Start
 
+Open two terminals and make sure they are at the repository root:
+
+```powershell
+cd C:\Users\Acer\Downloads\Claim-platform
+```
+
 Terminal 1 — API:
 
 ```powershell
-cd src/ClaimsPlatform.Api
+cd C:\Users\Acer\Downloads\Claim-platform\src\ClaimsPlatform.Api
 dotnet run
 ```
 
 Terminal 2 — UI:
 
 ```powershell
-cd web
+cd C:\Users\Acer\Downloads\Claim-platform\web
 npm install
 npm start
 ```
