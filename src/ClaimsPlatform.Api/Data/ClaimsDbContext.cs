@@ -9,6 +9,8 @@ public sealed class ClaimsDbContext(DbContextOptions<ClaimsDbContext> options) :
 
     public DbSet<Officer> Officers => Set<Officer>();
 
+    public DbSet<Claim> Claims => Set<Claim>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Claimant>(entity =>
@@ -28,6 +30,62 @@ public sealed class ClaimsDbContext(DbContextOptions<ClaimsDbContext> options) :
             entity.Property(x => x.MarketCode).IsRequired().HasMaxLength(2);
             entity.Property(x => x.Team).IsRequired().HasMaxLength(80);
             entity.Property(x => x.Role).IsRequired().HasMaxLength(40);
+        });
+
+        modelBuilder.Entity<Claim>(entity =>
+        {
+            entity.ToTable("Claims");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.ReferenceNumber).IsRequired().HasMaxLength(40);
+            entity.HasIndex(x => x.ReferenceNumber).IsUnique();
+            entity.Property(x => x.MarketCode).IsRequired().HasMaxLength(2);
+            entity.Property(x => x.Currency).IsRequired().HasMaxLength(3);
+            entity.Property(x => x.Description).IsRequired().HasMaxLength(2000);
+            entity.Property(x => x.AssessmentNotes).HasMaxLength(2000);
+            entity.Property(x => x.DecisionReason).HasMaxLength(2000);
+            entity.Property(x => x.Type).HasConversion<string>().HasMaxLength(20);
+            entity.Property(x => x.Status).HasConversion<string>().HasMaxLength(30);
+            entity.Property(x => x.Outcome).HasConversion<string>().HasMaxLength(20);
+            entity.Property(x => x.Version).IsConcurrencyToken();
+
+            entity.HasOne(x => x.Claimant)
+                .WithMany()
+                .HasForeignKey(x => x.ClaimantId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(x => x.AssignedOfficer)
+                .WithMany()
+                .HasForeignKey(x => x.AssignedOfficerId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasMany(x => x.InformationRequests)
+                .WithOne()
+                .HasForeignKey(x => x.ClaimId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasMany(x => x.Timeline)
+                .WithOne()
+                .HasForeignKey(x => x.ClaimId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<InformationRequest>(entity =>
+        {
+            entity.ToTable("InformationRequests");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Question).IsRequired().HasMaxLength(1000);
+            entity.Property(x => x.Response).HasMaxLength(2000);
+            entity.Property(x => x.RequestedBy).IsRequired().HasMaxLength(120);
+            entity.Ignore(x => x.IsOpen);
+        });
+
+        modelBuilder.Entity<ClaimTimelineEntry>(entity =>
+        {
+            entity.ToTable("ClaimTimeline");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Event).IsRequired().HasMaxLength(120);
+            entity.Property(x => x.Detail).HasMaxLength(2000);
+            entity.Property(x => x.Actor).IsRequired().HasMaxLength(120);
         });
     }
 }
