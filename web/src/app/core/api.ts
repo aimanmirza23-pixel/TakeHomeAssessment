@@ -94,6 +94,22 @@ export class ClaimsApi {
     });
   }
 
+  watchClaim(claimId: string): Observable<void> {
+    return new Observable<void>((subscriber) => {
+      const source = new EventSource(`/api/claims/${claimId}/events`);
+      const onUpdated = () => subscriber.next();
+
+      source.addEventListener('claim-updated', onUpdated);
+
+      // EventSource reconnects on its own after transient failures. Closing the observable
+      // is the component's job when it moves to another claim.
+      return () => {
+        source.removeEventListener('claim-updated', onUpdated);
+        source.close();
+      };
+    });
+  }
+
   getWorkload(): Observable<WorkloadSummary> {
     return this.http.get<WorkloadSummary>(`${this.base}/workload`);
   }

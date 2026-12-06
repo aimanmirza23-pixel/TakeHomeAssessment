@@ -8,6 +8,9 @@
     </p>
   </div>
   <div class="head-actions">
+    @if (live()) {
+      <span class="live"><span class="live-dot"></span>Live</span>
+    }
     <span class="market-chip">{{ marketCode() }} portfolio</span>
     <button class="btn btn-secondary btn-sm" type="button" (click)="refresh()">Refresh</button>
   </div>
