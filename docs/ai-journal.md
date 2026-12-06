@@ -624,15 +624,20 @@ Prompt time below is the timestamp shown in the user's local timezone (UTC+08:00
 | 15:13:35.244 | Review the assessment PDF and advise on next steps, documentation and rationale for the chosen methods. |
 | 15:18:05.460 | Commit the assessment-rationale documentation to GitHub. |
 | 15:20:30.546 | Remove the final-preparation section from the assessment rationale and commit the update. |
+| 16:24:23.622 | Add a demo-guide note for using an alternate UI port when the default is occupied, then commit it. |
 
 ### What changed
 
 - Added [`docs/assessment-rationale.md`](assessment-rationale.md), mapping assessment outcomes to
-  implementation and evidence, summarizing technology choices and trade-offs, and listing final
-  preparation steps.
+  implementation and evidence, and summarizing technology choices and trade-offs.
 - Linked the rationale from the README.
 - Flagged the SQLite/Kafka choices for a final check against any mandatory technology wording in
   the assessment brief; documented that current screenshots predate evidence uploads.
+
+### Local UI port note
+
+- Documented that the Angular UI normally uses port 4200, but can use the alternate port printed
+  by Angular when 4200 is occupied. The API and Swagger remain on port 5080.
 
 
 

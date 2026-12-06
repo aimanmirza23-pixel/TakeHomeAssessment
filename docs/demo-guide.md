@@ -37,6 +37,10 @@ npm start
 | Swagger UI | http://localhost:5080/swagger |
 | Health | http://localhost:5080/health |
 
+The UI normally starts at **http://localhost:4200**. If that port is already in use, Angular may
+ask to use another port; choose **Yes**, then open the UI address printed in the terminal (for
+example, `http://localhost:4201`). The API and Swagger remain on port 5080.
+
 Reset the demo at any time: stop the API, delete `src/ClaimsPlatform.Api/claims.db`, and start it
 again. The seeder restores the fixed identities and recreates the six claims below. Existing
 databases receive missing identities on API startup without needing a reset.
