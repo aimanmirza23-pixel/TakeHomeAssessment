@@ -36,7 +36,7 @@ Functional scope:
 | 0 | Scope, decisions, sample data contract | done |
 | 1 | Runnable API skeleton, SQLite, OpenAPI, CI | done |
 | 2 | Domain lifecycle and guarded transitions | done |
-| 3 | Claimant API | planned |
+| 3 | Claimant API | done |
 | 4 | Officer queue, decisions, workload and exposure | planned |
 | 5 | Transactional outbox and optional Kafka | planned |
 | 6 | Angular claimant, officer and manager views | planned |

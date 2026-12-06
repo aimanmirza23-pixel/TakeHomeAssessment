@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using ClaimsPlatform.Api.Data;
 using ClaimsPlatform.Api.Endpoints;
+using ClaimsPlatform.Api.Middleware;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -14,6 +15,8 @@ builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<DomainExceptionHandler>();
+builder.Services.AddExceptionHandler<ConcurrencyExceptionHandler>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
@@ -45,6 +48,7 @@ app.MapGet("/health", () => Results.Ok(new { status = "ready" }))
     .WithName("Health");
 
 app.MapDemoEndpoints();
+app.MapClaimantEndpoints();
 
 app.Run();
 
