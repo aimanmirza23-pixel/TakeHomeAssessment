@@ -21,7 +21,13 @@ builder.Services.AddExceptionHandler<ConcurrencyExceptionHandler>();
 builder.Services.AddOutbox(builder.Configuration);
 builder.Services.AddSingleton<ClaimEventHub>();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+    options.SwaggerDoc("v1", new()
+    {
+        Title = "APAC Claims API",
+        Version = "v1",
+        Description = "Claimant, officer and manager endpoints for the APAC claims assessment build."
+    }));
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
     policy.WithOrigins("http://localhost:4200")
         .AllowAnyHeader()
