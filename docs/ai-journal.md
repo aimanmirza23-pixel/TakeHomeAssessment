@@ -103,3 +103,51 @@ Phase 1 — scaffold the API, SQLite context, health endpoint, OpenAPI, seed har
 ### Next
 Phase 2 — the claim aggregate, state machine, guards, information requests and timeline.
 
+---
+
+## Phase 2 — Claim aggregate and guarded lifecycle (2026-12-06)
+
+**Goal:** make illegal states unrepresentable in code, with every transition named and tested.
+
+### What I asked the AI
+- Model the claim as an aggregate with explicit operations, not public status setters.
+- Encode the transition table, market checks, assignment rules and decision guards.
+- Add a timeline and information-request round trip, then seed six deterministic claims.
+
+### What I accepted
+- Explicit verbs: `Assign`, `RequestInformation`, `ProvideInformation`, `Assess`, `Decide`.
+- `DomainException` carrying an HTTP status: 409 for illegal state, 403 for actor/market
+  violations, 400 for validation, 404 for a missing information request.
+- `Version` as an EF concurrency token, incremented on every mutation.
+- A 15% reserve derived from estimated liability, overridable in seed data.
+- A timeline entry for every transition, written by the same method that changes state.
+
+### What I challenged
+- The first seed design returned early if any claimant existed, which would silently skip claims
+  after a schema change. Split it into two independent idempotent blocks: people, then claims.
+- EF tried to map the computed `InformationRequest.IsOpen` property. Explicitly ignored it;
+  it is a projection, not a column.
+- SQLite cannot aggregate `decimal` in SQL. Rather than change the domain to `double`, exposure
+  will be grouped and summed in memory in Phase 4. Flagged now so the manager query is designed
+  around the constraint instead of discovering it later.
+
+### What I overrode
+- A generic `PATCH /claims/{id}/status` endpoint → domain verbs. A generic status setter would
+  make illegal transitions expressible over HTTP and push the rules into the endpoint layer.
+- Full event sourcing → a timeline table. The audit trail is readable in the UI and the outbox
+  carries downstream events; rebuilding state from events would not fit the budget.
+
+### Verification
+- `dotnet build` — 0 warnings, 0 errors.
+- `dotnet test` — 15 passed, 0 failed (lifecycle, market boundary, role, information round trip).
+- Fresh database start: `/health` returned ready and `/api/markets` returned 200 after seeding.
+
+### Commits
+- `feat(domain): claim aggregate with guarded lifecycle`
+- `feat(data): seed six deterministic demo claims`
+- `test(domain): cover transitions, market rules and decisions`
+
+### Next
+Phase 3 — the claimant HTTP surface: submit, track, list, respond, and decision receipt.
+
+
