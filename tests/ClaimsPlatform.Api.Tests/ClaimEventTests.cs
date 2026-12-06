@@ -62,6 +62,42 @@ public sealed class ClaimEventTests(ClaimApiFactory factory) : IClassFixture<Cla
     }
 
     [Fact]
+    public async Task Portfolio_stream_notifies_staff_when_a_new_claim_is_submitted()
+    {
+        using var client = factory.CreateClient();
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/events/claims");
+        using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("text/event-stream", response.Content.Headers.ContentType?.MediaType);
+
+        await using var stream = await response.Content.ReadAsStreamAsync();
+        using var reader = new StreamReader(stream);
+
+        var claim = await CreateClaimAsync(client);
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        string? eventData = null;
+
+        while (!timeout.IsCancellationRequested)
+        {
+            var line = await reader.ReadLineAsync(timeout.Token);
+            if (line is null)
+            {
+                break;
+            }
+
+            if (line.StartsWith("data: ", StringComparison.Ordinal))
+            {
+                eventData = line["data: ".Length..];
+                break;
+            }
+        }
+
+        Assert.NotNull(eventData);
+        Assert.Contains(claim.Id.ToString(), eventData);
+    }
+
+    [Fact]
     public async Task Stream_returns_not_found_for_an_unknown_claim()
     {
         using var client = factory.CreateClient();

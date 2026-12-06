@@ -267,6 +267,13 @@ Requires `Assessed` and the assigned officer. `outcome` is `Settled` or `Rejecte
 `text/event-stream`. Emits `claim-updated` with the claim id whenever the claim changes, and a
 `heartbeat` comment every 15 seconds. The Angular claim view subscribes while open.
 
+### `GET /api/events/claims`
+
+`text/event-stream`. Emits the same `claim-updated` event for every claim change. Officer queues
+and the manager portfolio subscribe to this stream to refresh new submissions and workflow changes
+without a manual reload. The stream is process-local; a multi-instance deployment needs a shared
+event backplane.
+
 ## Outbox events
 
 | Type | Payload | Emitted by |

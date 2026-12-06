@@ -88,7 +88,7 @@ transactional outbox row, and the claimant's own list.
 3. Select it and click **Assign to me**.
 
 The claim moves to **Under review**, and the queue follows it into **My work**. The claimant's
-open view updates immediately over SSE.
+open view, officer queue and manager portfolio also refresh over SSE as claims change.
 
 **What this proves:** market isolation on assignment, the state guard that prevents a second
 pick-up, and the live channel.
@@ -120,20 +120,24 @@ assessment; settlement is terminal; the claimant sees the outcome.
 1. Open the **Manager** tab.
 2. Read total/open/unassigned counts, status mix, exposure by market and currency, and officer
    workload.
-3. Refresh after a decision and watch the settled count and exposure change.
+3. Keep the manager view open while an officer changes a claim; the summary refreshes automatically.
 
-SGD and THB are reported separately. Unlike currencies are never added together.
+All supported market currencies are reported separately. Unlike currencies are never added
+together.
 
 ### 6. Live update in two windows
 
-1. Open Alice's claim `aaaaaaaa-0000-0000-0000-000000000002` in a claimant window. The **Live**
-   chip appears.
-2. In an officer window, record an assessment on the same claim.
-3. The claimant window changes to **Assessed** without a refresh, and the assessment appears in
-   the timeline.
+1. Open the claimant workspace as Alice and the officer workspace as Devi (TH) in separate
+   windows. The officer's **Unassigned** queue is selected by default.
+2. Keep the manager workspace open in a third window if desired.
+3. Submit a claim as Alice and choose **Thailand** as its incident market.
+4. The new claim appears in Devi's queue without a refresh, and the manager totals and THB exposure
+   update automatically.
+5. As Devi, assign the claim and record an assessment. The manager view refreshes again, while
+   Alice's open claim view shows the updated status and timeline.
 
-The browser may report an aborted `/events` request when you switch to another claim. That is the
-previous `EventSource` closing, not a failed API call.
+The browser may report an aborted `/events` request when a view closes its live connection. That
+is the `EventSource` closing, not a failed API call.
 
 ## Swagger and curl
 

@@ -1,5 +1,13 @@
-﻿import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
-import { forkJoin } from 'rxjs';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  OnDestroy,
+  OnInit,
+  signal,
+} from '@angular/core';
+import { forkJoin, Subscription } from 'rxjs';
 import { ClaimsApi } from '../../core/api';
 import { dateTime, money, number, statusClass, statusLabel } from '../../core/format';
 import { ManagerSummary, WorkloadSummary } from '../../core/models';
@@ -11,7 +19,7 @@ import { ManagerSummary, WorkloadSummary } from '../../core/models';
   styleUrl: './manager.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ManagerView implements OnInit {
+export class ManagerView implements OnInit, OnDestroy {
   private readonly api = inject(ClaimsApi);
 
   protected readonly summary = signal<ManagerSummary | null>(null);
@@ -19,7 +27,9 @@ export class ManagerView implements OnInit {
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
   protected readonly asOf = signal<string | null>(null);
+  protected readonly live = signal(false);
 
+  private portfolioSubscription?: Subscription;
   protected readonly money = money;
   protected readonly number = number;
   protected readonly dateTime = dateTime;
@@ -50,11 +60,19 @@ export class ManagerView implements OnInit {
   });
 
   ngOnInit(): void {
+    this.portfolioSubscription = this.api.watchPortfolio().subscribe(() => this.load(false));
+    this.live.set(true);
     this.load();
   }
 
-  protected load(): void {
-    this.loading.set(true);
+  ngOnDestroy(): void {
+    this.portfolioSubscription?.unsubscribe();
+  }
+
+  protected load(showSpinner = true): void {
+    if (showSpinner) {
+      this.loading.set(true);
+    }
     this.error.set(null);
 
     forkJoin({

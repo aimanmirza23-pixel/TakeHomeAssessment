@@ -37,10 +37,11 @@ export class OfficerView implements OnDestroy {
   protected readonly error = signal<string | null>(null);
   protected readonly notice = signal<string | null>(null);
   protected readonly selectedId = signal<string | null>(null);
-  protected readonly scope = signal<Scope>('mine');
+  protected readonly scope = signal<Scope>('unassigned');
   protected readonly statusFilter = signal<ClaimStatus | ''>('');
   protected readonly panel = signal<Panel>(null);
   protected readonly live = signal(false);
+  protected readonly portfolioLive = signal(false);
 
   protected readonly money = money;
   protected readonly statusClass = statusClass;
@@ -81,9 +82,15 @@ export class OfficerView implements OnDestroy {
 
   private lastKey: string | null = null;
   private liveSubscription?: Subscription;
+  private portfolioSubscription?: Subscription;
   private watchedId: string | null = null;
 
   constructor() {
+    this.portfolioSubscription = this.api.watchPortfolio().subscribe(() => {
+      this.loadQueue(false, false);
+    });
+    this.portfolioLive.set(true);
+
     effect(() => {
       const key = [
         this.session.officerId(),
@@ -113,6 +120,7 @@ export class OfficerView implements OnDestroy {
 
   ngOnDestroy(): void {
     this.stopWatching();
+    this.portfolioSubscription?.unsubscribe();
   }
 
   protected setScope(scope: Scope): void {

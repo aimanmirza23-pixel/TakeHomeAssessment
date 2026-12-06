@@ -8,7 +8,10 @@
     </p>
   </div>
   <div class="head-actions">
-    <span class="market-chip">APAC · SG and TH</span>
+    @if (live()) {
+      <span class="live"><span class="live-dot"></span>Live</span>
+    }
+    <span class="market-chip">APAC · All markets</span>
     <button class="btn btn-secondary btn-sm" type="button" (click)="load()">Refresh</button>
   </div>
 </section>
@@ -18,7 +21,9 @@
 }
 
 @if (asOf()) {
-  <p class="as-of">Snapshot taken {{ dateTime(asOf()!) }} · updates on refresh</p>
+  <p class="as-of">
+    Snapshot taken {{ dateTime(asOf()!) }} · refreshes automatically on claim activity
+  </p>
 }
 
 @if (loading()) {

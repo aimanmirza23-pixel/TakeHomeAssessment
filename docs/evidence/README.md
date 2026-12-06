@@ -27,11 +27,11 @@ See [`test-results.txt`](test-results.txt) for the recorded output.
 | Claimant API | 6 | submit/track/list, cross-market travel incidents, list scoping, ownership, 404 |
 | Officer and manager API | 7 | filters, assignment conflicts, cross-market guard, assess-before-pickup, workload, exposure |
 | Outbox | 2 | event staged in the same transaction, dispatcher marks rows published |
-| Live updates | 2 | `claim-updated` pushed over SSE, unknown claim returns 404 |
+| Live updates | 3 | claim detail updates, portfolio stream on submission, unknown claim returns 404 |
 | Health and skeleton | 3 | liveness, seed identity routes, OpenAPI |
 | Angular shell | 2 | shell renders product name and all three workspaces |
 
-Total: **34 API/integration tests + 2 Angular tests, all passing.**
+Total: **35 API/integration tests + 2 Angular tests, all passing.**
 
 ## Browser checks performed
 

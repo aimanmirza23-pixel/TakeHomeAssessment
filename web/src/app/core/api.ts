@@ -110,6 +110,20 @@ export class ClaimsApi {
     });
   }
 
+  watchPortfolio(): Observable<void> {
+    return new Observable<void>((subscriber) => {
+      const source = new EventSource(`${this.base}/events/claims`);
+      const onUpdated = () => subscriber.next();
+
+      source.addEventListener('claim-updated', onUpdated);
+
+      return () => {
+        source.removeEventListener('claim-updated', onUpdated);
+        source.close();
+      };
+    });
+  }
+
   getWorkload(): Observable<WorkloadSummary> {
     return this.http.get<WorkloadSummary>(`${this.base}/workload`);
   }

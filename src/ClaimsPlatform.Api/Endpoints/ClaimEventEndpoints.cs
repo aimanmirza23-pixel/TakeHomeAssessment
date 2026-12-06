@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Threading.Channels;
 using ClaimsPlatform.Api.Data;
 using ClaimsPlatform.Api.Events;
 using Microsoft.AspNetCore.Http.Features;
@@ -12,16 +13,21 @@ public static class ClaimEventEndpoints
 
     public static IEndpointRouteBuilder MapClaimEventEndpoints(this IEndpointRouteBuilder app)
     {
-        app.MapGet("/api/claims/{claimId:guid}/events", StreamAsync)
+        app.MapGet("/api/claims/{claimId:guid}/events", StreamClaimAsync)
             .WithTags("Live")
             .WithName("StreamClaimEvents")
             .Produces(StatusCodes.Status200OK, contentType: "text/event-stream")
             .ProducesProblem(StatusCodes.Status404NotFound);
 
+        app.MapGet("/api/events/claims", StreamPortfolioAsync)
+            .WithTags("Live")
+            .WithName("StreamPortfolioEvents")
+            .Produces(StatusCodes.Status200OK, contentType: "text/event-stream");
+
         return app;
     }
 
-    private static async Task StreamAsync(
+    private static async Task StreamClaimAsync(
         Guid claimId,
         HttpContext context,
         ClaimsDbContext db,
@@ -34,13 +40,38 @@ public static class ClaimEventEndpoints
             return;
         }
 
+        var (subscriptionId, reader) = hub.Subscribe(claimId);
+        await StreamAsync(
+            context,
+            reader,
+            cancellationToken,
+            () => hub.Unsubscribe(claimId, subscriptionId));
+    }
+
+    private static async Task StreamPortfolioAsync(
+        HttpContext context,
+        ClaimEventHub hub,
+        CancellationToken cancellationToken)
+    {
+        var (subscriptionId, reader) = hub.SubscribePortfolio();
+        await StreamAsync(
+            context,
+            reader,
+            cancellationToken,
+            () => hub.UnsubscribePortfolio(subscriptionId));
+    }
+
+    private static async Task StreamAsync(
+        HttpContext context,
+        ChannelReader<Guid> reader,
+        CancellationToken cancellationToken,
+        Action unsubscribe)
+    {
         context.Response.ContentType = "text/event-stream";
         context.Response.Headers.CacheControl = "no-cache, no-transform";
         context.Response.Headers.Connection = "keep-alive";
         context.Response.Headers["X-Accel-Buffering"] = "no";
         context.Features.Get<IHttpResponseBodyFeature>()?.DisableBuffering();
-
-        var (subscriptionId, reader) = hub.Subscribe(claimId);
 
         try
         {
@@ -83,7 +114,7 @@ public static class ClaimEventEndpoints
         }
         finally
         {
-            hub.Unsubscribe(claimId, subscriptionId);
+            unsubscribe();
         }
     }
 
