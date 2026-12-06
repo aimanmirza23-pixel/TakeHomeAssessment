@@ -1,6 +1,7 @@
 ﻿using ClaimsPlatform.Api.Contracts;
 using ClaimsPlatform.Api.Data;
 using ClaimsPlatform.Api.Domain;
+using ClaimsPlatform.Api.Events;
 using Microsoft.EntityFrameworkCore;
 
 namespace ClaimsPlatform.Api.Endpoints;
@@ -64,6 +65,7 @@ public static class ClaimantEndpoints
             request.EstimatedLiability);
 
         db.Claims.Add(claim);
+        db.Outbox.Add(ClaimEvents.Submitted(claim));
         await db.SaveChangesAsync(cancellationToken);
 
         return Results.Created($"/api/claims/{claim.Id}", claim.ToDetail());
@@ -126,6 +128,7 @@ public static class ClaimantEndpoints
         }
 
         claim.ProvideInformation(claimant, body.InformationRequestId, body.Response);
+        db.Outbox.Add(ClaimEvents.InformationProvided(claim, body.InformationRequestId));
         await db.SaveChangesAsync(cancellationToken);
 
         return Results.Ok(claim.ToDetail());

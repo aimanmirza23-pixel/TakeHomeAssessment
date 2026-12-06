@@ -1,4 +1,5 @@
 using ClaimsPlatform.Api.Domain;
+using ClaimsPlatform.Api.Events;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
@@ -11,6 +12,8 @@ public sealed class ClaimsDbContext(DbContextOptions<ClaimsDbContext> options) :
     public DbSet<Officer> Officers => Set<Officer>();
 
     public DbSet<Claim> Claims => Set<Claim>();
+
+    public DbSet<OutboxMessage> Outbox => Set<OutboxMessage>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
@@ -98,6 +101,17 @@ public sealed class ClaimsDbContext(DbContextOptions<ClaimsDbContext> options) :
             entity.Property(x => x.Event).IsRequired().HasMaxLength(120);
             entity.Property(x => x.Detail).HasMaxLength(2000);
             entity.Property(x => x.Actor).IsRequired().HasMaxLength(120);
+        });
+
+        modelBuilder.Entity<OutboxMessage>(entity =>
+        {
+            entity.ToTable("Outbox");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).ValueGeneratedNever();
+            entity.Property(x => x.Type).IsRequired().HasMaxLength(100);
+            entity.Property(x => x.Payload).IsRequired();
+            entity.Property(x => x.LastError).HasMaxLength(500);
+            entity.HasIndex(x => new { x.Published, x.OccurredAt });
         });
     }
 }

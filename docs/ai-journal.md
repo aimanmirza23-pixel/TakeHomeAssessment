@@ -246,6 +246,53 @@ Phase 4 — officer queue, assignment conflict handling, assessment, decisions, 
 ### Next
 Phase 5 — the transactional outbox and optional Kafka publisher.
 
+---
+
+## Phase 5 — Transactional outbox and optional Kafka (2026-12-06)
+
+**Goal:** every state change emits an integration event without making the request depend on a broker.
+
+### What I asked the AI
+- Persist events in the same transaction as the claim change.
+- Publish them in the background with retries, and make Kafka optional.
+
+### What I accepted
+- An `Outbox` table written through the same `SaveChangesAsync` as the claim, so a crash cannot
+  leave a committed claim with a lost event (or the reverse).
+- A `BackgroundService` polls unpublished rows every two seconds, publishes, then marks them.
+- Two publishers behind `IEventPublisher`: logging (default) and Kafka (`Events:Publisher=Kafka`).
+- One small event per command (`claim.submitted`, `claim.assigned`, …) carrying ids rather than a
+  full read model, which avoids duplicating the claim into the event stream.
+- Failed publishes increment `Attempts` and store `LastError`; after ten attempts the row is
+  parked for an operator instead of retrying forever.
+
+### What I challenged
+- A background service that shares the request `DbContext` would race with requests and fail on
+  disposed scopes. Each poll creates its own scope.
+- Publishing inside the request would make the API depend on Kafka latency and availability.
+  The outbox is the reason the API stays up when the broker is down.
+- At-least-once delivery means consumers must be idempotent. That trade-off is deliberate and
+  documented rather than pretending the dispatcher can guarantee exactly-once.
+
+### What I overrode
+- A message bus abstraction (MassTransit/Rebus) → a five-method interface. The assessment is
+  about the pattern, not the library.
+- Kafka as a hard dependency → logging publisher by default, `compose.yaml` for an opt-in broker.
+
+### Verification
+- `dotnet build` — 0 warnings, 0 errors.
+- `dotnet test` — 29 passed, 0 failed (2 new outbox tests: transactional staging, dispatcher
+  marking rows published).
+- Manual: started the API without a broker and confirmed requests succeed while events are logged.
+
+### Commits
+- `feat(events): transactional outbox with pluggable publisher`
+- `feat(events): optional Kafka publisher behind configuration`
+- `test(events): verify transactional staging and background dispatch`
+
+### Next
+Phase 6 — the Angular workspace with claimant, officer and manager views.
+
 
 
 

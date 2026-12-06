@@ -1,6 +1,7 @@
 using ClaimsPlatform.Api.Contracts;
 using ClaimsPlatform.Api.Data;
 using ClaimsPlatform.Api.Domain;
+using ClaimsPlatform.Api.Events;
 using Microsoft.EntityFrameworkCore;
 
 namespace ClaimsPlatform.Api.Endpoints;
@@ -134,6 +135,7 @@ public static class OfficerEndpoints
         }
 
         claim.Assign(officer);
+        db.Outbox.Add(ClaimEvents.Assigned(claim));
         await db.SaveChangesAsync(cancellationToken);
 
         return Results.Ok(claim.ToDetail());
@@ -159,7 +161,8 @@ public static class OfficerEndpoints
                 StatusCodes.Status404NotFound, "Officer not found", "No officer exists with that id.");
         }
 
-        claim.RequestInformation(officer, body.Question);
+        var request = claim.RequestInformation(officer, body.Question);
+        db.Outbox.Add(ClaimEvents.InformationRequested(claim, request.Id));
         await db.SaveChangesAsync(cancellationToken);
 
         return Results.Ok(claim.ToDetail());
@@ -186,6 +189,7 @@ public static class OfficerEndpoints
         }
 
         claim.Assess(officer, body.AssessedAmount, body.Notes);
+        db.Outbox.Add(ClaimEvents.Assessed(claim));
         await db.SaveChangesAsync(cancellationToken);
 
         return Results.Ok(claim.ToDetail());
@@ -212,6 +216,7 @@ public static class OfficerEndpoints
         }
 
         claim.Decide(officer, body.Outcome, body.Reason);
+        db.Outbox.Add(ClaimEvents.Decided(claim));
         await db.SaveChangesAsync(cancellationToken);
 
         return Results.Ok(claim.ToDetail());
