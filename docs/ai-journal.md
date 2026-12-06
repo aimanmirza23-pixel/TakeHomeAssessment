@@ -56,3 +56,50 @@ defended, and start a clean history that shows the process.
 
 ### Next
 Phase 1 — scaffold the API, SQLite context, health endpoint, OpenAPI, seed harness, and CI.
+
+---
+
+## Phase 1 — Runnable API skeleton (2026-12-06)
+
+**Goal:** one command starts a real API with a real database, a health probe, Swagger, and CI.
+
+### What I asked the AI
+- Scaffold the minimal API, EF Core SQLite context, deterministic seed, and OpenAPI UI.
+- Add a test host that uses a throwaway database so tests never touch the demo file.
+- Add CI that builds and tests on every push.
+
+### What I accepted
+- `dotnet new web` + `dotnet new xunit`, one solution, one API project, one test project.
+- Swashbuckle for Swagger UI. A reviewer must be able to click through endpoints, not read JSON.
+- `WebApplicationFactory<Program>` plus a per-run temp SQLite file for API tests.
+- `EnsureCreated` for schema creation. Migrations are deliberately deferred (ADR 002).
+
+### What I challenged
+- The default `dotnet add package` pulled EF Core 11 and MVC Testing 11, which target .NET 11
+  and fail on `net10.0`. Pinned both to **10.0.15** to match the installed runtime.
+- The first test run passed but exited non-zero: SQLite still held the temp database during
+  cleanup. Fixed by calling `SqliteConnection.ClearAllPools()` before deleting, and made deletion
+  best-effort so cleanup cannot fail a green run.
+- Swagger returned 404 when the compiled DLL was started directly. The cause was the missing
+  Development environment, not routing; `dotnet run` and `launchSettings.json` serve it correctly.
+  I verified both paths rather than changing the code to hide the symptom.
+
+### What I overrode
+- EF migrations → `EnsureCreated`. At six tables and a disposable demo database, migration
+  ceremony buys nothing. Recorded as a known limitation, not a silent shortcut.
+- A custom Swagger title/config → defaults. Time is better spent on the domain.
+
+### Verification
+- `dotnet build` — 0 warnings, 0 errors.
+- `dotnet test` — 3 passed, 0 failed.
+- Manual: `/health` returned `{"status":"ready"}`, Swagger JSON returned 200, and the seeded
+  claimant list returned Alice, Bob and Carol with the fixed IDs from the README.
+
+### Commits
+- `chore: scaffold .NET API with EF Core SQLite`
+- `feat(api): add health, Swagger and deterministic demo identities`
+- `ci: build and test on push`
+
+### Next
+Phase 2 — the claim aggregate, state machine, guards, information requests and timeline.
+

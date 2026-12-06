@@ -1,0 +1,51 @@
+using System.Text.Json.Serialization;
+using ClaimsPlatform.Api.Data;
+using ClaimsPlatform.Api.Endpoints;
+using Microsoft.EntityFrameworkCore;
+
+var builder = WebApplication.CreateBuilder(args);
+
+var databasePath = builder.Configuration["Database:Path"] ?? "claims.db";
+
+builder.Services.AddDbContext<ClaimsDbContext>(options =>
+    options.UseSqlite($"Data Source={databasePath}"));
+
+builder.Services.ConfigureHttpJsonOptions(options =>
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+
+builder.Services.AddProblemDetails();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
+    policy.WithOrigins("http://localhost:4200")
+        .AllowAnyHeader()
+        .AllowAnyMethod()));
+
+var app = builder.Build();
+
+await using (var scope = app.Services.CreateAsyncScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<ClaimsDbContext>();
+    await db.Database.EnsureCreatedAsync();
+    await DemoData.SeedAsync(db);
+}
+
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+app.UseCors();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
+app.MapGet("/health", () => Results.Ok(new { status = "ready" }))
+    .WithTags("System")
+    .WithName("Health");
+
+app.MapDemoEndpoints();
+
+app.Run();
+
+public partial class Program;
