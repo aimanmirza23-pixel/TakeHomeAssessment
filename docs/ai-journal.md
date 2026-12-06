@@ -623,6 +623,7 @@ Prompt time below is the timestamp shown in the user's local timezone (UTC+08:00
 |---|---|
 | 15:13:35.244 | Review the assessment PDF and advise on next steps, documentation and rationale for the chosen methods. |
 | 15:18:05.460 | Commit the assessment-rationale documentation to GitHub. |
+| 15:20:30.546 | Remove the final-preparation section from the assessment rationale and commit the update. |
 
 ### What changed
 

@@ -43,15 +43,3 @@ may be mandatory rather than a design choice.
 - **Any-format evidence uploads with limits:** accepting all formats avoids rejecting a legitimate
   claimant document, while file-size and count limits constrain this local demo. There is no
   malware scanning or object storage, so uploads must remain fictional and non-sensitive.
-
-## Final preparation
-
-1. Check the PDF for mandatory technologies. The current implementation deliberately uses SQLite
-   and keeps Kafka optional; explain that as an override only if the assessment permits it.
-2. Capture fresh browser evidence for the newest features: upload a file, download it as an
-   officer, and attach evidence to an information-request reply. Existing screenshots predate
-   these changes.
-3. Run the documented test and build commands, then rehearse one complete claim from submission
-   through manager visibility and decision.
-4. Describe limitations directly. Do not present demo actor IDs, unscanned file uploads, or the
-   in-process event hub as production security or scaling solutions.
