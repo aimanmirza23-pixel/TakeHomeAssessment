@@ -293,6 +293,63 @@ Phase 5 — the transactional outbox and optional Kafka publisher.
 ### Next
 Phase 6 — the Angular workspace with claimant, officer and manager views.
 
+---
+
+## Phase 6 — Angular workspaces (2026-12-06)
+
+**Goal:** give each persona a focused screen over the API, not a generic CRUD table.
+
+### What I asked the AI
+- Scaffold Angular 22 with standalone components, signals and lazy routes.
+- Build three views: claimant submission and tracking, officer queue and actions, manager
+  portfolio and workload.
+- Keep the demo personas switchable without a login system.
+
+### What I accepted
+- A single shell with a persona selector persisted in `localStorage`; the API still receives
+  explicit actor ids on every command.
+- Typed `ClaimsApi` service and plain interfaces for the contract, no generated client.
+- One reusable `claim-detail-card` shared by the claimant and officer views.
+- Hand-written CSS design tokens instead of a component library, so there is no extra runtime
+  or theme dependency.
+- A dev-server proxy for `/api`; CORS remains configured as a fallback for direct calls.
+- Manager view derives all figures from `/api/manager/summary` and `/api/workload`, including
+  per-currency totals so SGD and THB are never added together.
+
+### What I challenged
+- The first browser pass caught a **stale-detail race**: selecting a queue item left the previous
+  claim rendered until the new fetch resolved, so an action clicked quickly would target the old
+  claim. Clearing the detail before loading fixes the window. Found by driving the real page,
+  not by reading the component.
+- The officer queue stayed on "Unassigned" after picking up a claim, leaving an empty list next
+  to a populated detail. The view now follows the claim into "My work".
+- Full-page screenshots with a sticky header produce misleading overlaps. Visual checks use
+  viewport screenshots so the header is judged where it actually renders.
+
+### What I overrode
+- A UI kit (Material/PrimeNG) → small CSS tokens and shared classes. The assessment values
+  clarity over breadth, and the layout is three screens.
+- Client-side routing deep links into per-claim URLs → in-page selection. The brief asks for
+  three views, and keeping the URL stable avoids server-side route fallback work in a demo.
+
+### Verification
+- `npm run build` — production bundle succeeds, lazy chunks for each view.
+- `npx ng test --watch=false` — 2 shell tests pass.
+- Browser pass at 1440×1000 and narrow width: submitted a claim, answered an information
+  request, assigned and settled a claim, and read the manager dashboard. Zero console errors
+  and zero failed requests in each run.
+- Screenshots captured for the claimant, officer and manager views as evidence.
+
+### Commits
+- `feat(web): scaffold Angular shell with persona-aware navigation`
+- `feat(web): claimant submission, tracking and information responses`
+- `feat(web): officer queue and claim actions`
+- `feat(web): manager portfolio and workload dashboard`
+- `ci: build and test the Angular workspace`
+
+### Next
+Phase 7 — the demo guide, automated evidence and the final README pass.
+
 
 
 
