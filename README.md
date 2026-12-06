@@ -38,7 +38,7 @@ Functional scope:
 | 2 | Domain lifecycle and guarded transitions | done |
 | 3 | Claimant API | done |
 | 4 | Officer queue, decisions, workload and exposure | done |
-| 5 | Transactional outbox and optional Kafka | planned |
+| 5 | Transactional outbox and optional Kafka | done |
 | 6 | Angular claimant, officer and manager views | planned |
 | 7 | Tests, demo guide and evidence pack | planned |
 | 8 | Live updates over SSE | planned |
@@ -61,6 +61,20 @@ dotnet run
 
 `dotnet run` reads `launchSettings.json`, which sets the Development environment and port 5080.
 The SQLite file `claims.db` is created beside the API on first run; delete it to reset the demo.
+
+### Events
+
+Every claim command writes an outbox row in the same transaction. A background dispatcher
+publishes it and marks it, so the API keeps working when no broker is running. The default
+publisher writes to the log. To send to Kafka instead:
+
+```powershell
+docker compose up -d
+$env:Events__Publisher = "Kafka"
+cd src/ClaimsPlatform.Api; dotnet run
+```
+
+Delivery is at-least-once; consumers should treat `eventId` as the idempotency key.
 
 ## Sample identities for manual testing
 
