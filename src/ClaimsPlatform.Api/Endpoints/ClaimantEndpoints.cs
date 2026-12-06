@@ -40,6 +40,7 @@ public static class ClaimantEndpoints
     private static async Task<IResult> SubmitClaimAsync(
         SubmitClaimRequest request,
         ClaimsDbContext db,
+        ClaimEventHub hub,
         CancellationToken cancellationToken)
     {
         var claimant = await db.Claimants
@@ -67,6 +68,7 @@ public static class ClaimantEndpoints
         db.Claims.Add(claim);
         db.Outbox.Add(ClaimEvents.Submitted(claim));
         await db.SaveChangesAsync(cancellationToken);
+        hub.Publish(claim.Id);
 
         return Results.Created($"/api/claims/{claim.Id}", claim.ToDetail());
     }
@@ -110,6 +112,7 @@ public static class ClaimantEndpoints
         Guid claimId,
         ProvideInformationBody body,
         ClaimsDbContext db,
+        ClaimEventHub hub,
         CancellationToken cancellationToken)
     {
         var claim = await ClaimEndpointHelpers.LoadClaimAsync(db, claimId, cancellationToken);
@@ -130,6 +133,7 @@ public static class ClaimantEndpoints
         claim.ProvideInformation(claimant, body.InformationRequestId, body.Response);
         db.Outbox.Add(ClaimEvents.InformationProvided(claim, body.InformationRequestId));
         await db.SaveChangesAsync(cancellationToken);
+        hub.Publish(claim.Id);
 
         return Results.Ok(claim.ToDetail());
     }

@@ -19,6 +19,7 @@ builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<DomainExceptionHandler>();
 builder.Services.AddExceptionHandler<ConcurrencyExceptionHandler>();
 builder.Services.AddOutbox(builder.Configuration);
+builder.Services.AddSingleton<ClaimEventHub>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
@@ -53,6 +54,7 @@ app.MapDemoEndpoints();
 app.MapClaimantEndpoints();
 app.MapOfficerEndpoints();
 app.MapManagerEndpoints();
+app.MapClaimEventEndpoints();
 
 app.Run();
 

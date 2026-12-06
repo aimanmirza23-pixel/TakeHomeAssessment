@@ -118,6 +118,7 @@ public static class OfficerEndpoints
         Guid claimId,
         AssignClaimBody body,
         ClaimsDbContext db,
+        ClaimEventHub hub,
         CancellationToken cancellationToken)
     {
         var claim = await ClaimEndpointHelpers.LoadClaimAsync(db, claimId, cancellationToken);
@@ -137,6 +138,7 @@ public static class OfficerEndpoints
         claim.Assign(officer);
         db.Outbox.Add(ClaimEvents.Assigned(claim));
         await db.SaveChangesAsync(cancellationToken);
+        hub.Publish(claim.Id);
 
         return Results.Ok(claim.ToDetail());
     }
@@ -145,6 +147,7 @@ public static class OfficerEndpoints
         Guid claimId,
         RequestInformationBody body,
         ClaimsDbContext db,
+        ClaimEventHub hub,
         CancellationToken cancellationToken)
     {
         var claim = await ClaimEndpointHelpers.LoadClaimAsync(db, claimId, cancellationToken);
@@ -164,6 +167,7 @@ public static class OfficerEndpoints
         var request = claim.RequestInformation(officer, body.Question);
         db.Outbox.Add(ClaimEvents.InformationRequested(claim, request.Id));
         await db.SaveChangesAsync(cancellationToken);
+        hub.Publish(claim.Id);
 
         return Results.Ok(claim.ToDetail());
     }
@@ -172,6 +176,7 @@ public static class OfficerEndpoints
         Guid claimId,
         AssessClaimBody body,
         ClaimsDbContext db,
+        ClaimEventHub hub,
         CancellationToken cancellationToken)
     {
         var claim = await ClaimEndpointHelpers.LoadClaimAsync(db, claimId, cancellationToken);
@@ -191,6 +196,7 @@ public static class OfficerEndpoints
         claim.Assess(officer, body.AssessedAmount, body.Notes);
         db.Outbox.Add(ClaimEvents.Assessed(claim));
         await db.SaveChangesAsync(cancellationToken);
+        hub.Publish(claim.Id);
 
         return Results.Ok(claim.ToDetail());
     }
@@ -199,6 +205,7 @@ public static class OfficerEndpoints
         Guid claimId,
         DecideClaimBody body,
         ClaimsDbContext db,
+        ClaimEventHub hub,
         CancellationToken cancellationToken)
     {
         var claim = await ClaimEndpointHelpers.LoadClaimAsync(db, claimId, cancellationToken);
@@ -218,6 +225,7 @@ public static class OfficerEndpoints
         claim.Decide(officer, body.Outcome, body.Reason);
         db.Outbox.Add(ClaimEvents.Decided(claim));
         await db.SaveChangesAsync(cancellationToken);
+        hub.Publish(claim.Id);
 
         return Results.Ok(claim.ToDetail());
     }
