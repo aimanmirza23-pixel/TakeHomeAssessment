@@ -34,7 +34,7 @@ Functional scope:
 | Phase | Scope | Status |
 |---|---|---|
 | 0 | Scope, decisions, sample data contract | done |
-| 1 | Runnable API skeleton, SQLite, OpenAPI, CI | planned |
+| 1 | Runnable API skeleton, SQLite, OpenAPI, CI | done |
 | 2 | Domain lifecycle and guarded transitions | planned |
 | 3 | Claimant API | planned |
 | 4 | Officer queue, decisions, workload and exposure | planned |
@@ -43,7 +43,24 @@ Functional scope:
 | 7 | Tests, demo guide and evidence pack | planned |
 | 8 | Live updates over SSE | planned |
 
-Run instructions are added in Phase 1 and finalised in Phase 7.
+## Run locally
+
+Prerequisites: .NET 10 SDK. Node 22+ is needed once the Angular app lands in Phase 6.
+
+```powershell
+cd src/ClaimsPlatform.Api
+dotnet run
+```
+
+| Endpoint | URL |
+|---|---|
+| API | http://localhost:5080 |
+| Swagger UI | http://localhost:5080/swagger |
+| OpenAPI document | http://localhost:5080/swagger/v1/swagger.json |
+| Health | http://localhost:5080/health |
+
+`dotnet run` reads `launchSettings.json`, which sets the Development environment and port 5080.
+The SQLite file `claims.db` is created beside the API on first run; delete it to reset the demo.
 
 ## Sample identities for manual testing
 
