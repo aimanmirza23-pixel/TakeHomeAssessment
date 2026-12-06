@@ -106,6 +106,18 @@ public sealed class ClaimantApiTests(ClaimApiFactory factory) : IClassFixture<Cl
     }
 
     [Fact]
+    public async Task Claimant_list_is_scoped_to_that_claimant()
+    {
+        var list = await Client.GetFromJsonAsync<List<ClaimSummary>>(
+            $"/api/claimants/{DemoData.AliceId}/claims", JsonOptions);
+
+        Assert.NotNull(list);
+        Assert.NotEmpty(list!);
+        Assert.All(list!, claim => Assert.Equal("Alice Tan", claim.ClaimantName));
+        Assert.DoesNotContain(list!, claim => claim.Id == SeededClaimWithOpenRequest);
+    }
+
+    [Fact]
     public async Task Unknown_claim_returns_not_found()
     {
         var response = await Client.GetAsync($"/api/claims/{Guid.NewGuid()}");

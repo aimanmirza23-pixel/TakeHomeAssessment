@@ -162,6 +162,37 @@ public sealed class ClaimLifecycleTests
     }
 
     [Fact]
+    public void A_settled_claim_is_terminal()
+    {
+        var claim = NewClaim();
+        var officer = NewOfficer();
+        claim.Assign(officer, Now);
+        claim.Assess(officer, 900m, "Quote accepted.", Now.AddHours(1));
+        claim.Decide(officer, DecisionOutcome.Settled, "Settlement approved.", Now.AddHours(2));
+
+        var error = Assert.Throws<DomainException>(
+            () => claim.Decide(officer, DecisionOutcome.Rejected, "Changed my mind.", Now.AddHours(3)));
+
+        Assert.Equal(409, error.StatusCode);
+        Assert.Equal(ClaimStatus.Settled, claim.Status);
+        Assert.Equal(DecisionOutcome.Settled, claim.Outcome);
+    }
+
+    [Fact]
+    public void Only_the_assigned_officer_can_request_information()
+    {
+        var claim = NewClaim();
+        claim.Assign(NewOfficer(), Now);
+        var other = NewOfficer();
+
+        var error = Assert.Throws<DomainException>(
+            () => claim.RequestInformation(other, "Not my claim.", Now.AddHours(1)));
+
+        Assert.Equal(403, error.StatusCode);
+        Assert.Equal(ClaimStatus.UnderReview, claim.Status);
+    }
+
+    [Fact]
     public void Claim_reference_contains_market_and_is_unique_per_claim()
     {
         var first = NewClaim();
